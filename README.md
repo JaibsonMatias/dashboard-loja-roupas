@@ -41,6 +41,8 @@ npm run dev
 
 Abra <http://localhost:3000>.
 
+Ao abrir o dashboard, acesse `/login` com o usuário e a senha configurados no backend. O token JWT é mantido somente no armazenamento local do navegador, enviado automaticamente nas chamadas da API e removido ao clicar em **Sair** ou quando expira.
+
 Para validar a versão de produção:
 
 ```bash
@@ -69,14 +71,14 @@ public/       arquivos públicos
 
 ## Backend relacionado
 
-- Repositório: [Projeto_Loja_De_Roupas_backend](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend)
+- Repositório: [Projeto_Loja_De_Roupas_Backend](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend)
 
 ## Roadmap
 
 - adicionar testes automatizados de componentes e fluxos críticos;
 - documentar screenshots e ambiente de demonstração;
 - melhorar estados de carregamento e mensagens de erro;
-- adicionar autenticação e controle de permissões quando a API oferecer esse recurso.
+- adicionar perfis de acesso além do administrador.
 
 ## Segurança e dependências
 

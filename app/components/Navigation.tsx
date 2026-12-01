@@ -2,11 +2,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { logout } from "@/services/api";
 
 
 export default function Navigation() {
     const pathname = usePathname();
+    const router = useRouter();
+
+    if (pathname === "/login") return null;
 
     const links = [
         { href: "/", label: "Dashboard" },
@@ -45,6 +49,17 @@ export default function Navigation() {
                         </Link>
                     );
                 })}
+
+                <button
+                    type="button"
+                    onClick={() => {
+                        logout();
+                        router.replace("/login");
+                    }}
+                    className="ml-auto rounded-lg px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                >
+                    Sair
+                </button>
 
             </div>
         </nav>

@@ -1,4 +1,63 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const TOKEN_KEY = "loja_roupas_access_token";
+
+export interface LoginResponse {
+    token: string;
+    tokenType: string;
+    expiresInSeconds: number;
+    username: string;
+}
+
+export function getAuthToken(): string | null {
+    if (typeof window === "undefined") return null;
+    return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function logout(): void {
+    if (typeof window !== "undefined") {
+        window.localStorage.removeItem(TOKEN_KEY);
+    }
+}
+
+export async function login(
+    username: string,
+    password: string
+): Promise<LoginResponse> {
+    const resposta = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+    });
+    if (!resposta.ok) {
+        throw new Error("Usuário ou senha inválidos.");
+    }
+    const dados = (await resposta.json()) as LoginResponse;
+    window.localStorage.setItem(TOKEN_KEY, dados.token);
+    return dados;
+}
+
+async function apiFetch(
+    input: RequestInfo | URL,
+    init: RequestInit = {}
+): Promise<Response> {
+    const headers = new Headers(init.headers);
+    const token = getAuthToken();
+    if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+    }
+    const resposta = await fetch(input, { ...init, headers });
+    if (
+        resposta.status === 401 &&
+        typeof window !== "undefined" &&
+        window.location.pathname !== "/login"
+    ) {
+        logout();
+        // A chamada ocorre fora de um componente React, após uma resposta 401.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/login");
+    }
+    return resposta;
+}
 
 export function construirUrlImagem(caminho: string): string {
     if (/^https?:\/\//i.test(caminho)) {
@@ -127,7 +186,7 @@ export async function buscarRelatorioGerencial(
         dataFim,
     });
 
-    const resposta = await fetch(
+    const resposta = await apiFetch(
         `${API_URL}/vendas/relatorio/gerencial?${parametros.toString()}`,
         {
             cache: "no-store",
@@ -151,7 +210,7 @@ export async function buscarFaturamentoDiario(
         dataFim,
     });
 
-    const resposta = await fetch(
+    const resposta = await apiFetch(
         `${API_URL}/vendas/relatorio/faturamento-diario?${parametros.toString()}`,
         {
             cache: "no-store",
@@ -167,7 +226,7 @@ export async function buscarFaturamentoDiario(
     return resposta.json();
 }
 export async function listarClientes(): Promise<Cliente[]> {
-    const resposta = await fetch(`${API_URL}/clientes`, {
+    const resposta = await apiFetch(`${API_URL}/clientes`, {
         cache: "no-store",
     });
 
@@ -182,7 +241,7 @@ export async function listarClientes(): Promise<Cliente[]> {
 export async function cadastrarVenda(
     venda: VendaRequest
 ): Promise<Venda> {
-    const resposta = await fetch(`${API_URL}/vendas`, {
+    const resposta = await apiFetch(`${API_URL}/vendas`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -202,7 +261,7 @@ export async function cadastrarVenda(
 }
 
 export async function listarProdutos(): Promise<Produto[]> {
-    const resposta = await fetch(`${API_URL}/produtos`, {
+    const resposta = await apiFetch(`${API_URL}/produtos`, {
         cache: "no-store",
     });
 
@@ -214,7 +273,7 @@ export async function listarProdutos(): Promise<Produto[]> {
 }
 
 export async function buscarProduto(id: number): Promise<Produto> {
-    const resposta = await fetch(`${API_URL}/produtos/${id}`, {
+    const resposta = await apiFetch(`${API_URL}/produtos/${id}`, {
         cache: "no-store",
     });
 
@@ -228,7 +287,7 @@ export async function buscarProduto(id: number): Promise<Produto> {
 export async function cadastrarProduto(
     produto: Omit<Produto, "id">
 ): Promise<Produto> {
-    const resposta = await fetch(`${API_URL}/produtos`, {
+    const resposta = await apiFetch(`${API_URL}/produtos`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -250,7 +309,7 @@ export async function cadastrarProduto(
     return resposta.json();
 }
 export async function listarVendas(): Promise<Venda[]> {
-    const resposta = await fetch(`${API_URL}/vendas`, {
+    const resposta = await apiFetch(`${API_URL}/vendas`, {
         cache: "no-store",
     });
 
@@ -263,7 +322,7 @@ export async function listarVendas(): Promise<Venda[]> {
     return resposta.json();
 }
 export async function buscarVenda(id: number): Promise<Venda> {
-    const resposta = await fetch(`${API_URL}/vendas/${id}`, {
+    const resposta = await apiFetch(`${API_URL}/vendas/${id}`, {
         cache: "no-store",
     });
 
@@ -277,7 +336,7 @@ export async function buscarVenda(id: number): Promise<Venda> {
 }
 
 export async function buscarItensVenda(id: number): Promise<ItemVenda[]> {
-    const resposta = await fetch(`${API_URL}/vendas/${id}/itens`, {
+    const resposta = await apiFetch(`${API_URL}/vendas/${id}/itens`, {
         cache: "no-store",
     });
 
@@ -299,7 +358,7 @@ export async function enviarImagemProduto(
 
     formulario.append("arquivo", arquivo);
 
-    const resposta = await fetch(`${API_URL}/produtos/${id}/imagem`, {
+    const resposta = await apiFetch(`${API_URL}/produtos/${id}/imagem`, {
         method: "POST",
         body: formulario,
     });
@@ -315,7 +374,7 @@ export async function enviarImagemProduto(
     return resposta.json();
 }
 export async function removerImagemProduto(id: number): Promise<Produto> {
-    const resposta = await fetch(`${API_URL}/produtos/${id}/imagem`, {
+    const resposta = await apiFetch(`${API_URL}/produtos/${id}/imagem`, {
         method: "DELETE",
     });
 
@@ -335,7 +394,7 @@ export async function atualizarProduto(
     id: number,
     produto: Omit<Produto, "id">
 ): Promise<Produto> {
-    const resposta = await fetch(`${API_URL}/produtos/${id}`, {
+    const resposta = await apiFetch(`${API_URL}/produtos/${id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -351,7 +410,7 @@ export async function atualizarProduto(
 }
 
 export async function excluirProduto(id: number): Promise<void> {
-    const resposta = await fetch(`${API_URL}/produtos/${id}`, {
+    const resposta = await apiFetch(`${API_URL}/produtos/${id}`, {
         method: "DELETE",
     });
 
@@ -364,7 +423,7 @@ export async function excluirProduto(id: number): Promise<void> {
     }
 }
 export async function inativarProduto(id: number): Promise<Produto> {
-    const resposta = await fetch(`${API_URL}/produtos/${id}/inativar`, {
+    const resposta = await apiFetch(`${API_URL}/produtos/${id}/inativar`, {
         method: "PATCH",
     });
 
@@ -377,7 +436,7 @@ export async function inativarProduto(id: number): Promise<Produto> {
 }
 
 export async function reativarProduto(id: number): Promise<Produto> {
-    const resposta = await fetch(`${API_URL}/produtos/${id}/reativar`, {
+    const resposta = await apiFetch(`${API_URL}/produtos/${id}/reativar`, {
         method: "PATCH",
     });
 
@@ -390,7 +449,7 @@ export async function reativarProduto(id: number): Promise<Produto> {
 }
 
 export async function listarCategorias(): Promise<Categoria[]> {
-    const resposta = await fetch(`${API_URL}/categorias`, {
+    const resposta = await apiFetch(`${API_URL}/categorias`, {
         cache: "no-store",
     });
 
@@ -403,7 +462,7 @@ export async function listarCategorias(): Promise<Categoria[]> {
 export async function cadastrarCategoria(
     categoria: Omit<Categoria, "id">
 ): Promise<Categoria> {
-    const resposta = await fetch(`${API_URL}/categorias`, {
+    const resposta = await apiFetch(`${API_URL}/categorias`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -419,7 +478,7 @@ export async function cadastrarCategoria(
 }
 
 export async function listarMarcas(): Promise<Marca[]> {
-    const resposta = await fetch(`${API_URL}/marcas`, {
+    const resposta = await apiFetch(`${API_URL}/marcas`, {
         cache: "no-store",
     });
 
@@ -432,7 +491,7 @@ export async function listarMarcas(): Promise<Marca[]> {
 export async function cadastrarMarca(
     marca: Omit<Marca, "id">
 ): Promise<Marca> {
-    const resposta = await fetch(`${API_URL}/marcas`, {
+    const resposta = await apiFetch(`${API_URL}/marcas`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -483,7 +542,7 @@ export async function buscarRelatorioMovimentacaoEstoque(
         dataFim,
     });
 
-    const resposta = await fetch(
+    const resposta = await apiFetch(
         `${API_URL}/movimentacoes-estoque/relatorio?${parametros.toString()}`,
         { cache: "no-store" }
     );
@@ -506,7 +565,7 @@ export async function buscarMovimentacoesDiarias(
         dataFim,
     });
 
-    const resposta = await fetch(
+    const resposta = await apiFetch(
         `${API_URL}/movimentacoes-estoque/relatorio/diario?${parametros.toString()}`,
         { cache: "no-store" }
     );
@@ -529,7 +588,7 @@ export async function buscarMovimentacoesMensais(
         dataFim,
     });
 
-    const resposta = await fetch(
+    const resposta = await apiFetch(
         `${API_URL}/movimentacoes-estoque/relatorio/mensal?${parametros.toString()}`,
         { cache: "no-store" }
     );
@@ -583,7 +642,7 @@ export interface RelatorioEstoque {
 }
 
 export async function buscarProdutosEstoqueBaixo(): Promise<ProdutoEstoqueBaixo[]> {
-    const resposta = await fetch(
+    const resposta = await apiFetch(
         `${API_URL}/produtos/estoque-baixo`,
         { cache: "no-store" }
     );
@@ -598,7 +657,7 @@ export async function buscarProdutosEstoqueBaixo(): Promise<ProdutoEstoqueBaixo[
 }
 
 export async function buscarRelatorioEstoque(): Promise<RelatorioEstoque> {
-    const resposta = await fetch(
+    const resposta = await apiFetch(
         `${API_URL}/produtos/relatorio-estoque`,
         { cache: "no-store" }
     );
@@ -615,7 +674,7 @@ export async function buscarMovimentacoesRecentes(
     pagina: number = 0,
     tamanho: number = 10
 ): Promise<PaginaMovimentacoesEstoque> {
-    const resposta = await fetch(
+    const resposta = await apiFetch(
         `${API_URL}/movimentacoes-estoque/paginado?page=${pagina}&size=${tamanho}`,
         { cache: "no-store" }
     );
@@ -630,7 +689,7 @@ export async function buscarMovimentacoesRecentes(
 }
 
 export async function listarFornecedores(): Promise<Fornecedor[]> {
-    const resposta = await fetch(`${API_URL}/fornecedores`, {
+    const resposta = await apiFetch(`${API_URL}/fornecedores`, {
         cache: "no-store",
     });
 
@@ -642,7 +701,7 @@ export async function listarFornecedores(): Promise<Fornecedor[]> {
 }
 
 export async function listarFornecedoresAtivos(): Promise<Fornecedor[]> {
-    const resposta = await fetch(`${API_URL}/fornecedores/ativos`, {
+    const resposta = await apiFetch(`${API_URL}/fornecedores/ativos`, {
         cache: "no-store",
     });
 
@@ -654,7 +713,7 @@ export async function listarFornecedoresAtivos(): Promise<Fornecedor[]> {
 }
 
 export async function buscarFornecedorPorId(id: number): Promise<Fornecedor> {
-    const resposta = await fetch(`${API_URL}/fornecedores/${id}`, {
+    const resposta = await apiFetch(`${API_URL}/fornecedores/${id}`, {
         cache: "no-store",
     });
 
@@ -666,7 +725,7 @@ export async function buscarFornecedorPorId(id: number): Promise<Fornecedor> {
 }
 
 export async function buscarFornecedoresPorNome(nome: string): Promise<Fornecedor[]> {
-    const resposta = await fetch(
+    const resposta = await apiFetch(
         `${API_URL}/fornecedores/buscar?nome=${encodeURIComponent(nome)}`,
         { cache: "no-store" }
     );
@@ -679,7 +738,7 @@ export async function buscarFornecedoresPorNome(nome: string): Promise<Fornecedo
 }
 
 export async function cadastrarFornecedor(fornecedor: Omit<Fornecedor, "id" | "ativo">): Promise<Fornecedor> {
-    const resposta = await fetch(`${API_URL}/fornecedores`, {
+    const resposta = await apiFetch(`${API_URL}/fornecedores`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -698,7 +757,7 @@ export async function atualizarFornecedor(
     id: number,
     fornecedor: Omit<Fornecedor, "id" | "ativo">
 ): Promise<Fornecedor> {
-    const resposta = await fetch(`${API_URL}/fornecedores/${id}`, {
+    const resposta = await apiFetch(`${API_URL}/fornecedores/${id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -714,7 +773,7 @@ export async function atualizarFornecedor(
 }
 
 export async function inativarFornecedor(id: number): Promise<Fornecedor> {
-    const resposta = await fetch(`${API_URL}/fornecedores/${id}/inativar`, {
+    const resposta = await apiFetch(`${API_URL}/fornecedores/${id}/inativar`, {
         method: "PATCH",
     });
 
@@ -726,7 +785,7 @@ export async function inativarFornecedor(id: number): Promise<Fornecedor> {
 }
 
 export async function reativarFornecedor(id: number): Promise<Fornecedor> {
-    const resposta = await fetch(`${API_URL}/fornecedores/${id}/reativar`, {
+    const resposta = await apiFetch(`${API_URL}/fornecedores/${id}/reativar`, {
         method: "PATCH",
     });
 
@@ -738,7 +797,7 @@ export async function reativarFornecedor(id: number): Promise<Fornecedor> {
 }
 
 export async function excluirFornecedor(id: number): Promise<void> {
-    const resposta = await fetch(`${API_URL}/fornecedores/${id}`, {
+    const resposta = await apiFetch(`${API_URL}/fornecedores/${id}`, {
         method: "DELETE",
     });
 
@@ -746,7 +805,6 @@ export async function excluirFornecedor(id: number): Promise<void> {
         throw new Error(`Erro ao excluir fornecedor: ${resposta.status}`);
     }
 }
-
 
 
 

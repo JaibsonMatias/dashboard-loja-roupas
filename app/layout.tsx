@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/app/components/Navigation";
+import AuthGate from "@/app/components/AuthGate";
 import { Suspense } from "react";
 
 const geistSans = Geist({
@@ -35,7 +36,9 @@ export default function RootLayout({
           <Navigation />
       </Suspense>
 
-      {children}
+      <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+          <AuthGate>{children}</AuthGate>
+      </Suspense>
       </body>
       </html>
   );
