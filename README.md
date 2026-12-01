@@ -57,6 +57,8 @@ A variável `NEXT_PUBLIC_API_URL` define a URL base da API. Não coloque tokens 
 NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
 
+O arquivo `.env.example` contém somente valores de desenvolvimento. Em produção, configure a URL HTTPS da API no provedor de deploy e nunca publique `.env.local`.
+
 ## Estrutura principal
 
 ```text
@@ -76,6 +78,14 @@ public/       arquivos públicos
 - melhorar estados de carregamento e mensagens de erro;
 - adicionar autenticação e controle de permissões quando a API oferecer esse recurso.
 
+## Segurança e dependências
+
+As dependências são verificadas pelo GitHub Actions e pelo Dependabot. A auditoria atual do npm foi corrigida sem vulnerabilidades conhecidas. Dados sensíveis não devem ser armazenados no navegador nem em variáveis públicas.
+
 ## Contribuição
 
 Consulte [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir uma issue ou pull request.
+
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE).

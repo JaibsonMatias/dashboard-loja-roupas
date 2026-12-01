@@ -7,7 +7,8 @@ import {
     excluirProduto,
     inativarProduto,
     reativarProduto,
-    Produto
+    Produto,
+    construirUrlImagem
 } from "@/services/api";
 function MiniaturaProduto({ produto }: { produto: Produto }) {
     const [erroImagem, setErroImagem] = useState(false);
@@ -16,7 +17,7 @@ function MiniaturaProduto({ produto }: { produto: Produto }) {
         <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
             {produto.imagemUrl && !erroImagem ? (
                 <Image
-                    src={`http://localhost:8080${produto.imagemUrl}`}
+                    src={construirUrlImagem(produto.imagemUrl)}
                     alt={produto.nome}
                     width={64}
                     height={64}
@@ -495,7 +496,7 @@ export default function ProdutosPage() {
                                             <td className="p-4">
                                               <span
                                                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                                  produto.ativo 
+                                                  produto.ativo
                                                     ? "bg-green-100 text-green-700"
                                                     : "bg-red-100 text-red-700"
                                                   }`}>

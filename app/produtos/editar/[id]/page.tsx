@@ -14,6 +14,7 @@ import {
     removerImagemProduto,
     listarCategorias,
     listarMarcas,
+    construirUrlImagem,
 } from "@/services/api";
 
 function EditarProdutoConteudo() {
@@ -267,10 +268,11 @@ function EditarProdutoConteudo() {
                         <div className="mb-5 flex flex-col items-center">
                             {imagemAtual && !erroImagem ? (
                                 <Image
-                                    src={`http://localhost:8080${imagemAtual}`}
+                                    src={construirUrlImagem(imagemAtual)}
                                     alt={nome}
                                     width={192}
                                     height={192}
+                                    unoptimized
                                     onError={() => setErroImagem(true)}
                                     className="h-48 w-48 rounded-xl border border-gray-200 bg-white object-contain p-2"
                                 />

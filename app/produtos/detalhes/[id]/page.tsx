@@ -7,7 +7,8 @@ import Image from "next/image";
 
 import {
     buscarProduto,
-    Produto
+    Produto,
+    construirUrlImagem
 } from "@/services/api";
 
 function ConteudoDetalhesProduto() {
@@ -133,7 +134,7 @@ function ConteudoDetalhesProduto() {
                     <div className="mb-8 flex justify-center">
                         {produto.imagemUrl && !erroImagem ? (
                             <Image
-                                src={`http://localhost:8080${produto.imagemUrl}`}
+                                src={construirUrlImagem(produto.imagemUrl)}
                                 alt={produto.nome}
                                 width={600}
                                 height={600}
@@ -286,7 +287,7 @@ function ConteudoDetalhesProduto() {
                     </button>
 
                     <Image
-                        src={`http://localhost:8080${produto.imagemUrl}`}
+                        src={construirUrlImagem(produto.imagemUrl)}
                         alt={produto.nome}
                         width={1200}
                         height={900}

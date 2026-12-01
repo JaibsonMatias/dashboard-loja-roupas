@@ -1,4 +1,11 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+
+export function construirUrlImagem(caminho: string): string {
+    if (/^https?:\/\//i.test(caminho)) {
+        return caminho;
+    }
+    return `${API_URL}${caminho.startsWith("/") ? caminho : `/${caminho}`}`;
+}
 
 export interface Categoria {
     id: number;
