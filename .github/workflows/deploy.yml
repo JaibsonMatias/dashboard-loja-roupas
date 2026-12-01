@@ -22,24 +22,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 20
           cache: npm
-
       - name: Install dependencies
         run: npm ci
-
       - name: Lint
         run: npm run lint
-
       - name: Build
         run: npm run build
         env:
           NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
-
       - name: Upload build evidence
         uses: actions/upload-artifact@v4
         with:
@@ -50,13 +45,57 @@ jobs:
             package-lock.json
           retention-days: 14
 
+  deploy:
+    name: Deploy and smoke test
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
       - name: Trigger provider deployment
         env:
           DEPLOY_HOOK_URL: ${{ secrets.PRODUCTION_DEPLOY_HOOK_URL }}
         run: |
           test -n "$DEPLOY_HOOK_URL" || {
-            echo "Configure o secret PRODUCTION_DEPLOY_HOOK_URL no ambiente production." >&2
+            echo "Configure PRODUCTION_DEPLOY_HOOK_URL no ambiente production." >&2
             exit 1
           }
           curl --fail --silent --show-error --retry 3 --request POST "$DEPLOY_HOOK_URL"
-          echo "Deploy de produção solicitado ao provedor."
+      - name: Wait for deployment and smoke test
+        env:
+          HEALTHCHECK_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          test -n "$HEALTHCHECK_URL" || {
+            echo "Configure PRODUCTION_URL no repositório antes do deploy." >&2
+            exit 1
+          }
+          for attempt in $(seq 1 18); do
+            code=$(curl --silent --location --max-time 15 --output /dev/null --write-out '%{http_code}' "$HEALTHCHECK_URL" || true)
+            if [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; then
+              echo "Smoke test aprovado na tentativa $attempt: HTTP $code"
+              exit 0
+            fi
+            echo "Aguardando deploy (tentativa $attempt/18, HTTP ${code:-sem resposta})"
+            sleep 10
+          done
+          echo "Smoke test falhou após o deploy." >&2
+          exit 1
+
+  rollback:
+    name: Automatic rollback
+    needs: deploy
+    if: ${{ needs.deploy.result == 'failure' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Trigger provider rollback
+        env:
+          ROLLBACK_HOOK_URL: ${{ secrets.PRODUCTION_ROLLBACK_HOOK_URL }}
+        run: |
+          test -n "$ROLLBACK_HOOK_URL" || {
+            echo "Configure PRODUCTION_ROLLBACK_HOOK_URL no ambiente production." >&2
+            exit 1
+          }
+          curl --fail --silent --show-error --retry 3 --request POST "$ROLLBACK_HOOK_URL"
+          echo "Rollback solicitado: o provedor deve restaurar a última versão saudável."

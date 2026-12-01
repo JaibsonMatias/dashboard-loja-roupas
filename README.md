@@ -92,6 +92,8 @@ Configure também a variável `NEXT_PUBLIC_API_URL` no ambiente `production` do 
 
 Consulte [OBSERVABILITY.md](OBSERVABILITY.md) para métricas, limiares e alertas recomendados.
 
+Se o smoke test pós-deploy falhar, o workflow chama `PRODUCTION_ROLLBACK_HOOK_URL` para restaurar a última versão saudável no provedor. O workflow `Rollback production` também permite solicitar um rollback manual informando o motivo. O hook precisa ser configurado no ambiente `production` e deve representar uma operação idempotente de rollback do provedor.
+
 ## Contribuição
 
 Consulte [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir uma issue ou pull request.

@@ -1,0 +1,35 @@
+name: Rollback production
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Motivo do rollback
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-dashboard
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Request provider rollback
+        env:
+          ROLLBACK_HOOK_URL: ${{ secrets.PRODUCTION_ROLLBACK_HOOK_URL }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          test -n "$ROLLBACK_HOOK_URL" || {
+            echo "Configure PRODUCTION_ROLLBACK_HOOK_URL no ambiente production." >&2
+            exit 1
+          }
+          echo "Solicitando rollback: $REASON"
+          curl --fail --silent --show-error --retry 3 --request POST "$ROLLBACK_HOOK_URL"
+          echo "Rollback manual solicitado ao provedor."
