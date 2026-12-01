@@ -84,6 +84,14 @@ public/       arquivos públicos
 
 As dependências são verificadas pelo GitHub Actions e pelo Dependabot. A auditoria atual do npm foi corrigida sem vulnerabilidades conhecidas. Dados sensíveis não devem ser armazenados no navegador nem em variáveis públicas.
 
+## Deploy e monitoramento
+
+O workflow `Deploy production` valida lint e build quando executado manualmente ou quando uma tag `vX.Y.Z` é criada. Depois da validação, ele chama o secret `PRODUCTION_DEPLOY_HOOK_URL` configurado no ambiente protegido `production`. O hook pode ser fornecido por Vercel, Render, Railway ou outro provedor compatível.
+
+Configure também a variável `NEXT_PUBLIC_API_URL` no ambiente `production` do GitHub. O workflow `Production monitoring` verifica periodicamente a variável `PRODUCTION_URL`; em caso de indisponibilidade, abre uma issue de alerta sem repetir uma issue já aberta.
+
+Consulte [OBSERVABILITY.md](OBSERVABILITY.md) para métricas, limiares e alertas recomendados.
+
 ## Contribuição
 
 Consulte [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir uma issue ou pull request.
