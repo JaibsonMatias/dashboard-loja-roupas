@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dashboard da Loja de Roupas
 
-## Getting Started
+Dashboard web para acompanhamento de vendas, produtos, estoque e movimentações de uma loja de roupas. A interface consome a API do projeto [Projeto Loja de Roupas Backend](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend).
 
-First, run the development server:
+> Projeto em evolução. O build de produção e o lint são validados pelo GitHub Actions.
+
+[![Qualidade](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/quality.yml/badge.svg)](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/quality.yml)
+
+## Funcionalidades
+
+- Visão gerencial com faturamento, quantidade de vendas e ticket médio;
+- gráficos de faturamento diário e produtos/categorias mais vendidos;
+- consulta e cadastro de produtos, clientes, fornecedores e vendas;
+- alertas de estoque baixo;
+- acompanhamento de movimentações de estoque;
+- páginas de detalhes e histórico de vendas;
+- exportações disponibilizadas pela API.
+
+## Tecnologias
+
+- Next.js 16 com App Router;
+- React 19 e TypeScript;
+- Tailwind CSS 4;
+- Recharts;
+- ESLint;
+- API REST em Java/Spring Boot.
+
+## Pré-requisitos
+
+- Node.js 20 ou superior;
+- npm 10 ou superior;
+- API do backend disponível localmente ou em uma URL acessível pelo navegador.
+
+## Executando localmente
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Para validar a versão de produção:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+npm run start
+```
 
-## Learn More
+## Configuração
 
-To learn more about Next.js, take a look at the following resources:
+A variável `NEXT_PUBLIC_API_URL` define a URL base da API. Não coloque tokens ou senhas em variáveis com prefixo `NEXT_PUBLIC_`, pois elas podem ser expostas no navegador.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8080
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estrutura principal
 
-## Deploy on Vercel
+```text
+app/          páginas e componentes do App Router
+services/     cliente tipado para a API REST
+public/       arquivos públicos
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Backend relacionado
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Repositório: [Projeto_Loja_De_Roupas_backend](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend)
+
+## Roadmap
+
+- adicionar testes automatizados de componentes e fluxos críticos;
+- documentar screenshots e ambiente de demonstração;
+- melhorar estados de carregamento e mensagens de erro;
+- adicionar autenticação e controle de permissões quando a API oferecer esse recurso.
+
+## Contribuição
+
+Consulte [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir uma issue ou pull request.

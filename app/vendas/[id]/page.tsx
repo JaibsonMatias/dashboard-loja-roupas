@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import {
@@ -11,7 +11,7 @@ import {
     ItemVenda
 } from "@/services/api";
 
-export default function DetalhesVendaPage() {
+function DetalhesVendaConteudo() {
 
     const params = useParams();
     const router = useRouter();
@@ -231,5 +231,21 @@ export default function DetalhesVendaPage() {
             </section>
 
         </main>
+    );
+}
+
+export default function DetalhesVendaPage() {
+    return (
+        <Suspense
+            fallback={
+                <main className="min-h-screen bg-gray-50 p-6">
+                    <p className="text-gray-600">
+                        Carregando detalhes da venda...
+                    </p>
+                </main>
+            }
+        >
+            <DetalhesVendaConteudo />
+        </Suspense>
     );
 }

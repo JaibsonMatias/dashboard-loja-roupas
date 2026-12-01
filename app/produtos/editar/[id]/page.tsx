@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 
 import {
     Produto,
@@ -17,6 +18,7 @@ import {
 
 function EditarProdutoConteudo() {
     const params = useParams();
+    const router = useRouter();
     const id = Number(params.id);
 
     const [nome, setNome] = useState("");
@@ -197,7 +199,7 @@ function EditarProdutoConteudo() {
             }
 
             alert("Produto atualizado com sucesso!");
-            window.location.href = "/produtos";
+            router.push("/produtos");
         } catch (error) {
             console.error(error);
             setErro(
@@ -218,7 +220,7 @@ function EditarProdutoConteudo() {
                     </h1>
 
                     <button
-                        onClick={() => window.location.href = "/produtos"}
+                        onClick={() => router.push("/produtos")}
                         className="mt-4 rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800"
                     >
                         Voltar para produtos
@@ -264,9 +266,11 @@ function EditarProdutoConteudo() {
 
                         <div className="mb-5 flex flex-col items-center">
                             {imagemAtual && !erroImagem ? (
-                                <img
+                                <Image
                                     src={`http://localhost:8080${imagemAtual}`}
                                     alt={nome}
+                                    width={192}
+                                    height={192}
                                     onError={() => setErroImagem(true)}
                                     className="h-48 w-48 rounded-xl border border-gray-200 bg-white object-contain p-2"
                                 />
@@ -484,7 +488,7 @@ function EditarProdutoConteudo() {
                     <div className="flex justify-end gap-3">
                         <button
                             type="button"
-                            onClick={() => window.location.href = "/produtos"}
+                            onClick={() => router.push("/produtos")}
                             className="rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-50"
                         >
                             Cancelar
