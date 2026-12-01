@@ -88,6 +88,8 @@ As dependências são verificadas pelo GitHub Actions e pelo Dependabot. A audit
 
 Consulte [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir uma issue ou pull request.
 
+Para reportar uma vulnerabilidade, consulte [SECURITY.md](SECURITY.md) e utilize o canal privado de Security Advisories do GitHub.
+
 ## Licença
 
 Distribuído sob a licença [MIT](LICENSE).
