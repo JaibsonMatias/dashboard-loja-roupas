@@ -53,7 +53,7 @@ test.describe("componentes de autenticação e navegação", () => {
     await expect(navegacao.getByRole("link", { name: "Dashboard" })).toBeVisible();
     await expect(navegacao.getByRole("link", { name: "Produtos" })).toHaveClass(/bg-blue-100/);
     await expect(navegacao.getByRole("link", { name: "Fornecedores" })).toBeVisible();
-    await expect(navegacao.getByRole("link", { name: "Vendas" })).toBeVisible();
+    await expect(navegacao.getByRole("link", { name: "Vendas", exact: true })).toBeVisible();
     await expect(navegacao.getByRole("link", { name: "Histórico de Vendas" })).toBeVisible();
     await expect(navegacao.getByRole("link", { name: "Alertas de Estoque" })).toBeVisible();
   });
