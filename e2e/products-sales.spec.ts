@@ -69,7 +69,7 @@ test.describe("produtos", () => {
       if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
       await route.fallback();
     });
-    await page.route("**/produtos**", async (route) => {
+    await page.route("http://localhost:8080/produtos**", async (route) => {
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
@@ -128,7 +128,7 @@ test.describe("vendas", () => {
       if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
       await route.fallback();
     });
-    await page.route("**/clientes**", async (route) => {
+    await page.route("http://localhost:8080/clientes**", async (route) => {
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
@@ -138,7 +138,7 @@ test.describe("vendas", () => {
       });
     });
 
-    await page.route("**/produtos**", async (route) => {
+    await page.route("http://localhost:8080/produtos**", async (route) => {
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
@@ -149,7 +149,7 @@ test.describe("vendas", () => {
     });
 
     let payload: unknown;
-    await page.route("**/vendas**", async (route) => {
+    await page.route("http://localhost:8080/vendas**", async (route) => {
       if (await responderPreflight(route)) return;
       if (route.request().method() === "POST") {
         payload = route.request().postDataJSON();
@@ -199,7 +199,7 @@ test.describe("vendas", () => {
       if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
       await route.fallback();
     });
-    await page.route("**/clientes**", async (route) => {
+    await page.route("http://localhost:8080/clientes**", async (route) => {
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
@@ -208,7 +208,7 @@ test.describe("vendas", () => {
         body: JSON.stringify([cliente]),
       });
     });
-    await page.route("**/produtos**", async (route) => {
+    await page.route("http://localhost:8080/produtos**", async (route) => {
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
