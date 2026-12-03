@@ -39,6 +39,7 @@ export default function Navigation() {
                         <Link
                             key={link.href}
                             href={link.href}
+                            aria-current={ativo ? "page" : undefined}
                             className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
                                 ativo
                                     ? "bg-blue-100 text-blue-700"
