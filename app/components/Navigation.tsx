@@ -22,7 +22,7 @@ export default function Navigation() {
     ];
 
     return (
-        <nav className="border-b border-slate-200 bg-white shadow-sm">
+        <nav aria-label="Navegação principal" className="border-b border-slate-200 bg-white shadow-sm">
             <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-3 py-3 sm:px-6 lg:px-8">
 
                 {links.map((link) => {
