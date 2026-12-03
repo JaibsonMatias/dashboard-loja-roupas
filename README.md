@@ -12,7 +12,8 @@ Dashboard web para acompanhamento de vendas, produtos, estoque e movimentações
 - gráficos de faturamento diário e produtos/categorias mais vendidos;
 - consulta e cadastro de produtos, clientes, fornecedores e vendas;
 - alertas de estoque baixo;
-- páginas de erro e endereço não encontrado, com opção de recuperação e captura de exceções no Sentry.
+- páginas de erro e endereço não encontrado, com opção de recuperação e captura de exceções no Sentry;
+- consulta administrativa e paginada do histórico de operações da API.
 - acompanhamento de movimentações de estoque;
 - páginas de detalhes e histórico de vendas;
 - exportações disponibilizadas pela API.
