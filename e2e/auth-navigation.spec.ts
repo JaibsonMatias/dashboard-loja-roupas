@@ -99,3 +99,14 @@ test.describe("acessibilidade e proteção de rotas", () => {
       .not.toHaveAttribute("aria-current", "page");
   });
 });
+
+
+test("mostra uma página 404 acessível para rotas inexistentes", async ({ page }) => {
+  await autenticar(page);
+  await simularApiSemDados(page);
+
+  await page.goto("/rota-que-nao-existe");
+
+  await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Voltar ao dashboard" })).toHaveAttribute("href", "/");
+});
