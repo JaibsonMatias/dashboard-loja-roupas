@@ -80,7 +80,7 @@ test.describe("acessibilidade e proteção de rotas", () => {
     test(`redireciona para login ao acessar ${rota} sem sessão`, async ({ page }) => {
       await page.goto(rota);
 
-      await expect(page).toHaveURL(/\\/login$/);
+      await expect(page).toHaveURL(/\/login$/);
       await expect(page.getByRole("button", { name: "Entrar" })).toBeVisible();
     });
   }
