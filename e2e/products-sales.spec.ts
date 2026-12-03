@@ -125,7 +125,7 @@ test.describe("vendas", () => {
     await page.getByRole("button", { name: "Adicionar produto" }).click();
 
     await expect(page.getByText("Camiseta Básica", { exact: true })).toBeVisible();
-    await expect(page.getByText("R$ 99.80", { exact: true })).toBeVisible();
+    await expect(page.getByText("R$ 99.80", { exact: true }).last()).toBeVisible();
 
     await page.getByRole("button", { name: "Finalizar venda" }).click();
 
