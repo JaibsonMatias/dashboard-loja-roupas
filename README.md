@@ -13,7 +13,7 @@ Dashboard web para acompanhamento de vendas, produtos, estoque e movimentações
 - consulta e cadastro de produtos, clientes, fornecedores e vendas;
 - alertas de estoque baixo;
 - páginas de erro e endereço não encontrado, com opção de recuperação e captura de exceções no Sentry;
-- consulta administrativa e paginada do histórico de operações da API.
+- consulta administrativa e paginada do histórico de operações da API;
 - acompanhamento de movimentações de estoque;
 - páginas de detalhes e histórico de vendas;
 - exportações disponibilizadas pela API.
@@ -55,7 +55,12 @@ npm run start
 
 ## Testes automatizados
 
-Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface são verificados com Playwright em Chromium, incluindo login, proteção de rotas, navegação acessível (rota atual anunciada semanticamente), produtos e vendas.
+Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface são verificados com Playwright em Chromium, incluindo:
+
+- login, proteção de rotas, encerramento de sessão e navegação acessível;
+- pesquisa e filtros de produtos, criação de vendas e validação de estoque;
+- consulta, paginação, estado vazio e recuperação de erros na tela de auditoria;
+- pesquisa, filtros, cadastro, inativação, reativação e recuperação de erros na gestão de fornecedores.
 
 Em um checkout limpo, instale a ferramenta e o navegador antes de executar os testes E2E (a versão abaixo é a mesma usada no CI):
 
@@ -101,6 +106,7 @@ O arquivo `.env.example` contém somente valores de desenvolvimento. Em produç�
 app/          páginas e componentes do App Router
 services/     cliente tipado para a API REST
 public/       arquivos públicos
+e2e/          testes de ponta a ponta com Playwright
 ```
 
 ## Backend relacionado
