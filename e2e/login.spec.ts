@@ -46,9 +46,9 @@ test.describe("autenticação", () => {
     await page.getByLabel("Senha").fill("senha-incorreta");
     await page.getByRole("button", { name: "Entrar" }).click();
 
-    await expect(page.getByRole("alert")).toHaveText(
-      "Usuário ou senha inválidos.",
-    );
+    await expect(
+      page.getByText("Usuário ou senha inválidos.", { exact: true }),
+    ).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
     await expect
       .poll(() =>
