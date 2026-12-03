@@ -314,10 +314,12 @@ export default function ProdutosPage() {
                 </div>
                 <div className="mb-6 grid grid-cols-1 gap-4 rounded-xl bg-white p-5 shadow-sm md:grid-cols-4">
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-600">
+                        <label htmlFor="pesquisa-produtos" className="mb-2 block text-sm font-medium text-gray-600">
                             Pesquisar produto
                         </label>
                         <input
+                            id="pesquisa-produtos"
+                            data-testid="product-search"
                             type="text"
                             value={pesquisa}
                             onChange={(e) => {
