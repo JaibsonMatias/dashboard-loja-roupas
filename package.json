@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test services/*.test.mjs"
+    "test": "node --test services/*.test.mjs",
+    "test:coverage": "node --experimental-test-coverage --test services/*.test.mjs"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.22.0",
