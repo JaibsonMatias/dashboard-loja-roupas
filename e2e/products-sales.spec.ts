@@ -79,32 +79,9 @@ test.describe("produtos", () => {
       });
     });
 
-    page.on("console", (message) => {
-      if (message.type() === "error") console.log("[browser console]", message.text());
-    });
-    page.on("pageerror", (error) => console.log("[browser pageerror]", error.stack || error.message));
-
     await page.goto("/produtos");
     await expect(page.getByText("Camiseta Básica")).toBeVisible();
     await expect(page.getByText("Camiseta Antiga")).toBeVisible();
-
-    const diagnostico = await page.evaluate(() => ({
-      url: window.location.href,
-      title: document.title,
-      inputs: Array.from(document.querySelectorAll("input")).map((input) => ({
-        id: input.id,
-        testId: input.getAttribute("data-testid"),
-        type: input.type,
-        placeholder: input.placeholder,
-        visible: Boolean(input.getClientRects().length),
-        outerHTML: input.outerHTML,
-      })),
-      searchLabel: Array.from(document.querySelectorAll("label"))
-        .filter((label) => label.textContent?.includes("Pesquisar produto"))
-        .map((label) => ({ text: label.textContent, htmlFor: label.htmlFor })),
-      bodyText: document.body.innerText.slice(0, 2500),
-    }));
-    console.log("[products page DOM diagnostic]", JSON.stringify(diagnostico));
 
     const campoPesquisa = page.getByTestId("product-search");
     await expect(campoPesquisa).toBeVisible();
@@ -112,7 +89,7 @@ test.describe("produtos", () => {
     await expect(page.getByText("Camiseta Antiga")).toBeVisible();
     await expect(page.getByText("Camiseta Básica")).toHaveCount(0);
 
-    await page.getByLabel("Status").selectOption("Ativos");
+    await page.getByTestId("product-status-filter").selectOption("Ativos");
     await expect(
       page.getByText("Nenhum produto encontrado com os filtros selecionados."),
     ).toBeVisible();
