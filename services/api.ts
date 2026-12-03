@@ -829,8 +829,8 @@ export async function listarAuditoria(
     tamanho = 20
 ): Promise<Pagina<AuditoriaOperacao>> {
     const parametros = new URLSearchParams({
-        pagina: String(pagina),
-        tamanho: String(tamanho),
+        page: String(pagina),
+        size: String(tamanho),
     });
     const resposta = await apiFetch(
         `${API_URL}/auditoria?${parametros.toString()}`,
