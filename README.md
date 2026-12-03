@@ -55,6 +55,15 @@ npm run start
 
 Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface são verificados com Playwright em Chromium, incluindo login, proteção de rotas, navegação, produtos e vendas.
 
+Em um checkout limpo, instale a ferramenta e o navegador antes de executar os testes E2E (a versão abaixo é a mesma usada no CI):
+
+```bash
+npm install --no-save --package-lock=false @playwright/test@1.56.1
+npx playwright install chromium
+```
+
+Depois, execute os testes:
+
 ```bash
 npm test
 npm run test:coverage
