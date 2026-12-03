@@ -19,6 +19,7 @@ export default function Navigation() {
         { href: "/vendas", label: "Vendas" },
         { href: "/vendas/historico", label: "Histórico de Vendas" },
         { href: "/estoque/alertas", label: "Alertas de Estoque" },
+        { href: "/auditoria", label: "Auditoria" },
     ];
 
     return (
