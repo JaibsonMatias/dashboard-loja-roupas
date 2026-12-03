@@ -1,9 +1,10 @@
 import { construirUrlImagem as construirUrlImagemBase } from "./url-utils.mjs";
 import {
-    criarHeadersAutenticados,
     lerToken,
     removerToken,
+    realizarLogin,
 } from "./auth-utils.mjs";
+import { criarApiFetch } from "./api-core.mjs";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 const TOKEN_KEY = "loja_roupas_access_token";
@@ -30,37 +31,31 @@ export async function login(
     username: string,
     password: string
 ): Promise<LoginResponse> {
-    const resposta = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+    return realizarLogin<LoginResponse>({
+        fetchImpl: fetch,
+        apiUrl: API_URL,
+        username,
+        password,
+        storage: window.localStorage,
+        tokenKey: TOKEN_KEY,
     });
-    if (!resposta.ok) {
-        throw new Error("Usuário ou senha inválidos.");
-    }
-    const dados = (await resposta.json()) as LoginResponse;
-    window.localStorage.setItem(TOKEN_KEY, dados.token);
-    return dados;
 }
 
-async function apiFetch(
-    input: RequestInfo | URL,
-    init: RequestInit = {}
-): Promise<Response> {
-    const headers = criarHeadersAutenticados(init.headers, getAuthToken());
-    const resposta = await fetch(input, { ...init, headers });
-    if (
-        resposta.status === 401 &&
-        typeof window !== "undefined" &&
-        window.location.pathname !== "/login"
-    ) {
-        logout();
-        // A chamada ocorre fora de um componente React, após uma resposta 401.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign("/login");
-    }
-    return resposta;
-}
+const apiFetch = criarApiFetch({
+    fetchImpl: (input, init) => fetch(input, init),
+    getToken: getAuthToken,
+    onUnauthorized: () => {
+        if (
+            typeof window !== "undefined" &&
+            window.location.pathname !== "/login"
+        ) {
+            logout();
+            // A chamada ocorre fora de um componente React, após uma resposta 401.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            window.location.assign("/login");
+        }
+    },
+});
 
 export function construirUrlImagem(caminho: string): string {
     return construirUrlImagemBase(caminho, API_URL);
