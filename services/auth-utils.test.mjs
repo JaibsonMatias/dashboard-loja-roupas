@@ -4,6 +4,7 @@ import {
     criarHeadersAutenticados,
     lerToken,
     removerToken,
+    realizarLogin,
 } from "./auth-utils.mjs";
 
 function criarStorageInicial(token = null) {
@@ -43,4 +44,53 @@ test("não adiciona Authorization quando não existe token", () => {
     const headers = criarHeadersAutenticados({ Accept: "application/json" }, null);
     assert.equal(headers.has("Authorization"), false);
     assert.equal(headers.get("Accept"), "application/json");
+});
+
+test("envia credenciais de login e armazena o JWT retornado", async () => {
+    const storage = criarStorageInicial();
+    let chamada;
+    const resposta = new Response(JSON.stringify({
+        token: "jwt-retornado",
+        tokenType: "Bearer",
+        expiresInSeconds: 3600,
+        username: "admin",
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+
+    const resultado = await realizarLogin({
+        fetchImpl: async (...args) => {
+            chamada = args;
+            return resposta;
+        },
+        apiUrl: "http://localhost:8080",
+        username: "admin",
+        password: "senha-teste",
+        storage,
+        tokenKey: "access_token",
+    });
+
+    assert.equal(chamada[0], "http://localhost:8080/auth/login");
+    assert.equal(chamada[1].method, "POST");
+    assert.equal(chamada[1].headers["Content-Type"], "application/json");
+    assert.deepEqual(JSON.parse(chamada[1].body), {
+        username: "admin",
+        password: "senha-teste",
+    });
+    assert.equal(resultado.token, "jwt-retornado");
+    assert.equal(lerToken(storage, "access_token"), "jwt-retornado");
+});
+
+test("não armazena token quando o login falha", async () => {
+    const storage = criarStorageInicial();
+    await assert.rejects(
+        realizarLogin({
+            fetchImpl: async () => new Response(null, { status: 401 }),
+            apiUrl: "http://localhost:8080",
+            username: "admin",
+            password: "senha-incorreta",
+            storage,
+            tokenKey: "access_token",
+        }),
+        { message: "Usuário ou senha inválidos." }
+    );
+    assert.equal(lerToken(storage, "access_token"), null);
 });
