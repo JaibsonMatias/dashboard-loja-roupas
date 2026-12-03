@@ -63,7 +63,7 @@ test.describe("produtos", () => {
     await expect(page.getByText("Camiseta Básica")).toBeVisible();
     await expect(page.getByText("Camiseta Antiga")).toBeVisible();
 
-    await page.locator('input[type="text"]').fill("Antiga");
+    await page.locator("main input").first().fill("Antiga");
     await expect(page.getByText("Camiseta Antiga")).toBeVisible();
     await expect(page.getByText("Camiseta Básica")).toHaveCount(0);
 
