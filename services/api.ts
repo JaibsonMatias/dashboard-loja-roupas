@@ -804,3 +804,46 @@ export async function excluirFornecedor(id: number): Promise<void> {
 
 
 
+
+export interface AuditoriaOperacao {
+    id: number;
+    usuario: string;
+    metodo: string;
+    recurso: string;
+    statusHttp: number;
+    dataHora: string;
+}
+
+export interface Pagina<T> {
+    content: T[];
+    number: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+    first: boolean;
+    last: boolean;
+}
+
+export async function listarAuditoria(
+    pagina = 0,
+    tamanho = 20
+): Promise<Pagina<AuditoriaOperacao>> {
+    const parametros = new URLSearchParams({
+        page: String(pagina),
+        size: String(tamanho),
+    });
+    const resposta = await apiFetch(
+        `${API_URL}/auditoria?${parametros.toString()}`,
+        { cache: "no-store" }
+    );
+
+    if (!resposta.ok) {
+        throw new Error(
+            resposta.status === 403
+                ? "Você não tem permissão para consultar a auditoria."
+                : `Erro ao consultar auditoria: ${resposta.status}`
+        );
+    }
+
+    return resposta.json();
+}

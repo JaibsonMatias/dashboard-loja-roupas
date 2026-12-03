@@ -110,3 +110,39 @@ test("mostra uma página 404 acessível para rotas inexistentes", async ({ page 
   await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Voltar ao dashboard" })).toHaveAttribute("href", "/");
 });
+
+
+test("consulta a trilha de auditoria pela interface administrativa", async ({ page }) => {
+  await autenticar(page);
+  await simularApiSemDados(page);
+  await page.route("http://localhost:8080/auditoria**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: JSON.stringify({
+        content: [{
+          id: 1,
+          usuario: "admin",
+          metodo: "POST",
+          recurso: "/produtos",
+          statusHttp: 201,
+          dataHora: "2026-12-03T12:00:00",
+        }],
+        number: 0,
+        size: 20,
+        totalElements: 1,
+        totalPages: 1,
+        first: true,
+        last: true,
+      }),
+    });
+  });
+
+  await page.goto("/auditoria");
+
+  await expect(page.getByRole("heading", { name: "Auditoria de operações" })).toBeVisible();
+  await expect(page.getByText("admin")).toBeVisible();
+  await expect(page.getByText("/produtos")).toBeVisible();
+  await expect(page.getByText("201")).toBeVisible();
+});
