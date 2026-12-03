@@ -1,3 +1,5 @@
+import { construirUrlImagem as construirUrlImagemBase } from "./url-utils.mjs";
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 const TOKEN_KEY = "loja_roupas_access_token";
 
@@ -60,10 +62,7 @@ async function apiFetch(
 }
 
 export function construirUrlImagem(caminho: string): string {
-    if (/^https?:\/\//i.test(caminho)) {
-        return caminho;
-    }
-    return `${API_URL}${caminho.startsWith("/") ? caminho : `/${caminho}`}`;
+    return construirUrlImagemBase(caminho, API_URL);
 }
 
 export interface Categoria {
