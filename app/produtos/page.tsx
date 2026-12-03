@@ -375,10 +375,12 @@ export default function ProdutosPage() {
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-600">
+                        <label htmlFor="status-produtos" className="mb-2 block text-sm font-medium text-gray-600">
                             Status
                         </label>
                         <select
+                            id="status-produtos"
+                            data-testid="product-status-filter"
                             value={statusFiltro}
                             onChange={(e) => {
                                 setStatusFiltro(e.target.value);
