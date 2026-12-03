@@ -52,6 +52,7 @@ test.describe("componentes de autenticação e navegação", () => {
     const navegacao = page.getByRole("navigation");
     await expect(navegacao.getByRole("link", { name: "Dashboard" })).toBeVisible();
     await expect(navegacao.getByRole("link", { name: "Produtos" })).toHaveClass(/bg-blue-100/);
+    await expect(navegacao.getByRole("link", { name: "Produtos" })).toHaveAttribute("aria-current", "page");
     await expect(navegacao.getByRole("link", { name: "Fornecedores" })).toBeVisible();
     await expect(navegacao.getByRole("link", { name: "Vendas", exact: true })).toBeVisible();
     await expect(navegacao.getByRole("link", { name: "Histórico de Vendas" })).toBeVisible();
@@ -70,5 +71,31 @@ test.describe("componentes de autenticação e navegação", () => {
       .poll(() => page.evaluate(() => window.localStorage.getItem("loja_roupas_access_token")))
       .toBeNull();
     await expect(page.getByRole("button", { name: "Entrar" })).toBeVisible();
+  });
+});
+
+
+test.describe("acessibilidade e proteção de rotas", () => {
+  for (const rota of ["/vendas/historico", "/fornecedores", "/estoque/alertas"]) {
+    test(`redireciona para login ao acessar ${rota} sem sessão`, async ({ page }) => {
+      await page.goto(rota);
+
+      await expect(page).toHaveURL(/\\/login$/);
+      await expect(page.getByRole("button", { name: "Entrar" })).toBeVisible();
+    });
+  }
+
+  test("identifica a navegação principal e marca a rota atual semanticamente", async ({ page }) => {
+    await autenticar(page);
+    await simularApiSemDados(page);
+
+    await page.goto("/vendas/historico");
+
+    const navegacao = page.getByRole("navigation", { name: "Navegação principal" });
+    await expect(navegacao).toBeVisible();
+    await expect(navegacao.getByRole("link", { name: "Histórico de Vendas" }))
+      .toHaveAttribute("aria-current", "page");
+    await expect(navegacao.getByRole("link", { name: "Vendas", exact: true }))
+      .not.toHaveAttribute("aria-current", "page");
   });
 });
