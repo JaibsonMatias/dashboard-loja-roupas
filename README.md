@@ -60,7 +60,8 @@ Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface s
 - login, proteção de rotas, encerramento de sessão e navegação acessível;
 - pesquisa e filtros de produtos, criação de vendas e validação de estoque;
 - consulta, paginação, estado vazio e recuperação de erros na tela de auditoria;
-- pesquisa, filtros, cadastro, inativação, reativação e recuperação de erros na gestão de fornecedores.
+- pesquisa, filtros, cadastro, inativação, reativação e recuperação de erros na gestão de fornecedores;
+- alertas de estoque baixo, produtos sem estoque, estado vazio e recuperação após falha da API.
 
 Em um checkout limpo, instale a ferramenta e o navegador antes de executar os testes E2E (a versão abaixo é a mesma usada no CI):
 
