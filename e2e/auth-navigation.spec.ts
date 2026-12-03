@@ -255,7 +255,7 @@ test.describe("tela administrativa de auditoria", () => {
 
     await page.goto("/auditoria");
 
-    await expect(page.getByRole("alert")).toContainText("Você não tem permissão para consultar a auditoria.");
+    await expect(page.locator('section[role="alert"]')).toContainText("Você não tem permissão para consultar a auditoria.");
     await page.getByRole("button", { name: "Tentar novamente" }).click();
 
     await expect(page.getByText("/produtos/3/inativar")).toBeVisible();
