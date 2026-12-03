@@ -51,6 +51,17 @@ npm run build
 npm run start
 ```
 
+## Executando com Docker
+
+Com Docker instalado, construa e inicie o dashboard:
+
+```bash
+docker build --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 -t loja-roupas-dashboard .
+docker run --rm -p 3000:3000 loja-roupas-dashboard
+```
+
+Acesse <http://localhost:3000>. O endereço da API é incorporado durante o build pelo argumento `NEXT_PUBLIC_API_URL`; para outro ambiente, informe a URL pública da API no comando `docker build`. A API e o PostgreSQL são iniciados separadamente pelo Compose do repositório backend.
+
 ## Configuração
 
 A variável `NEXT_PUBLIC_API_URL` define a URL base da API. Não coloque tokens ou senhas em variáveis com prefixo `NEXT_PUBLIC_`, pois elas podem ser expostas no navegador.

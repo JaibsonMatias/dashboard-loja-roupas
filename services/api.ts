@@ -1,3 +1,10 @@
+import { construirUrlImagem as construirUrlImagemBase } from "./url-utils.mjs";
+import {
+    criarHeadersAutenticados,
+    lerToken,
+    removerToken,
+} from "./auth-utils.mjs";
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 const TOKEN_KEY = "loja_roupas_access_token";
 
@@ -10,12 +17,12 @@ export interface LoginResponse {
 
 export function getAuthToken(): string | null {
     if (typeof window === "undefined") return null;
-    return window.localStorage.getItem(TOKEN_KEY);
+    return lerToken(window.localStorage, TOKEN_KEY);
 }
 
 export function logout(): void {
     if (typeof window !== "undefined") {
-        window.localStorage.removeItem(TOKEN_KEY);
+        removerToken(window.localStorage, TOKEN_KEY);
     }
 }
 
@@ -40,11 +47,7 @@ async function apiFetch(
     input: RequestInfo | URL,
     init: RequestInit = {}
 ): Promise<Response> {
-    const headers = new Headers(init.headers);
-    const token = getAuthToken();
-    if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
-    }
+    const headers = criarHeadersAutenticados(init.headers, getAuthToken());
     const resposta = await fetch(input, { ...init, headers });
     if (
         resposta.status === 401 &&
@@ -60,10 +63,7 @@ async function apiFetch(
 }
 
 export function construirUrlImagem(caminho: string): string {
-    if (/^https?:\/\//i.test(caminho)) {
-        return caminho;
-    }
-    return `${API_URL}${caminho.startsWith("/") ? caminho : `/${caminho}`}`;
+    return construirUrlImagemBase(caminho, API_URL);
 }
 
 export interface Categoria {
