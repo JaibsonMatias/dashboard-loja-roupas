@@ -52,8 +52,8 @@ test.describe("alertas de estoque", () => {
     await expect(page.getByRole("heading", { name: "Alertas de Estoque" })).toBeVisible();
     await expect(page.getByText("Camiseta Básica")).toBeVisible();
     await expect(page.getByText("Calça Jeans")).toBeVisible();
-    await expect(page.getByText("Estoque baixo")).toBeVisible();
-    await expect(page.getByText("Sem estoque")).toBeVisible();
+    await expect(page.getByText("Estoque baixo", { exact: true })).toBeVisible();
+    await expect(page.getByText("Sem estoque", { exact: true })).toBeVisible();
     await expect(page.getByText("Produtos com estoque baixo").locator(".."))
       .toContainText("2");
     await expect(page.getByText("Produtos sem estoque").locator(".."))
