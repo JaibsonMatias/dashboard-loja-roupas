@@ -2,7 +2,7 @@
 
 Dashboard web para acompanhamento de vendas, produtos, estoque e movimentações de uma loja de roupas. A interface consome a API do projeto [Projeto Loja de Roupas Backend](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend).
 
-> Projeto em evolução. O build de produção e o lint são validados pelo GitHub Actions.
+> Projeto em evolução. Testes automatizados, lint e build de produção são validados pelo GitHub Actions.
 
 [![Qualidade](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/quality.yml/badge.svg)](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/quality.yml)
 
@@ -51,6 +51,27 @@ npm run build
 npm run start
 ```
 
+## Testes automatizados
+
+Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface são verificados com Playwright em Chromium, incluindo login, proteção de rotas, navegação, produtos e vendas.
+
+Em um checkout limpo, instale a ferramenta e o navegador antes de executar os testes E2E (a versão abaixo é a mesma usada no CI):
+
+```bash
+npm install --no-save --package-lock=false @playwright/test@1.56.1
+npx playwright install chromium
+```
+
+Depois, execute os testes:
+
+```bash
+npm test
+npm run test:coverage
+npx playwright test
+```
+
+No pipeline do GitHub Actions, o Playwright e o Chromium são instalados automaticamente antes da execução dos testes E2E.
+
 ## Executando com Docker
 
 Com Docker instalado, construa e inicie o dashboard:
@@ -86,7 +107,7 @@ public/       arquivos públicos
 
 ## Roadmap
 
-- adicionar testes automatizados de componentes e fluxos críticos;
+- ampliar a cobertura automatizada de componentes e fluxos críticos;
 - documentar screenshots e ambiente de demonstração;
 - melhorar estados de carregamento e mensagens de erro;
 - adicionar perfis de acesso além do administrador.
