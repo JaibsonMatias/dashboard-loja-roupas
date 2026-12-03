@@ -22,7 +22,7 @@ export default function Navigation() {
     ];
 
     return (
-        <nav className="border-b border-slate-200 bg-white shadow-sm">
+        <nav aria-label="Navegação principal" className="border-b border-slate-200 bg-white shadow-sm">
             <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-3 py-3 sm:px-6 lg:px-8">
 
                 {links.map((link) => {
@@ -39,6 +39,7 @@ export default function Navigation() {
                         <Link
                             key={link.href}
                             href={link.href}
+                            aria-current={ativo ? "page" : undefined}
                             className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
                                 ativo
                                     ? "bg-blue-100 text-blue-700"

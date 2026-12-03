@@ -53,7 +53,7 @@ npm run start
 
 ## Testes automatizados
 
-Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface são verificados com Playwright em Chromium, incluindo login, proteção de rotas, navegação, produtos e vendas.
+Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface são verificados com Playwright em Chromium, incluindo login, proteção de rotas, navegação acessível (rota atual anunciada semanticamente), produtos e vendas.
 
 Em um checkout limpo, instale a ferramenta e o navegador antes de executar os testes E2E (a versão abaixo é a mesma usada no CI):
 
