@@ -42,6 +42,19 @@ const cliente = {
   endereco: "Rua de Teste, 10",
 };
 
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type",
+};
+
+async function responderPreflight(route: import("@playwright/test").Route) {
+  if (route.request().method() !== "OPTIONS") return false;
+  await route.fulfill({ status: 204, headers: corsHeaders });
+  return true;
+}
+
 async function autenticar(page: import("@playwright/test").Page) {
   await page.addInitScript(() => {
     window.localStorage.setItem("loja_roupas_access_token", "e2e-token");
@@ -51,9 +64,16 @@ async function autenticar(page: import("@playwright/test").Page) {
 test.describe("produtos", () => {
   test("pesquisa produtos e filtra por status", async ({ page }) => {
     await autenticar(page);
-    await page.route("**/produtos", async (route) => {
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+    await page.route("**/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
+        headers: corsHeaders,
         contentType: "application/json",
         body: JSON.stringify([produtoAtivo, produtoInativo]),
       });
@@ -80,28 +100,39 @@ test.describe("vendas", () => {
   test("adiciona produto, calcula total e envia a venda", async ({ page }) => {
     await autenticar(page);
 
-    await page.route("**/clientes", async (route) => {
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+    await page.route("**/clientes**", async (route) => {
+      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
+        headers: corsHeaders,
         contentType: "application/json",
         body: JSON.stringify([cliente]),
       });
     });
 
-    await page.route("**/produtos", async (route) => {
+    await page.route("**/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
+        headers: corsHeaders,
         contentType: "application/json",
         body: JSON.stringify([produtoAtivo]),
       });
     });
 
     let payload: unknown;
-    await page.route("**/vendas", async (route) => {
+    await page.route("**/vendas**", async (route) => {
+      if (await responderPreflight(route)) return;
       if (route.request().method() === "POST") {
         payload = route.request().postDataJSON();
         await route.fulfill({
           status: 201,
+          headers: corsHeaders,
           contentType: "application/json",
           body: JSON.stringify({
             id: 42,
@@ -140,16 +171,25 @@ test.describe("vendas", () => {
 
   test("impede adicionar quantidade acima do estoque", async ({ page }) => {
     await autenticar(page);
-    await page.route("**/clientes", async (route) => {
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+    await page.route("**/clientes**", async (route) => {
+      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
+        headers: corsHeaders,
         contentType: "application/json",
         body: JSON.stringify([cliente]),
       });
     });
-    await page.route("**/produtos", async (route) => {
+    await page.route("**/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
+        headers: corsHeaders,
         contentType: "application/json",
         body: JSON.stringify([{ ...produtoAtivo, quantidadeEstoque: 2 }]),
       });
