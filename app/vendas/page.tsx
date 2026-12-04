@@ -27,15 +27,13 @@ export default function VendasPage() {
     const [erroCarregamento, setErroCarregamento] = useState("");
 
     const carregarDados = useCallback(async () => {
-        setCarregando(true);
-        setErroCarregamento("");
-
         try {
             const [listaClientes, listaProdutos] = await Promise.all([
                 listarClientes(),
                 listarProdutos(),
             ]);
 
+            setErroCarregamento("");
             setClientes(listaClientes);
             const produtosDisponiveis = listaProdutos.filter(
                 produto =>
@@ -198,7 +196,10 @@ export default function VendasPage() {
                     <p className="mb-5 text-gray-600">{erroCarregamento}</p>
                     <button
                         type="button"
-                        onClick={() => void carregarDados()}
+                        onClick={() => {
+                            setCarregando(true);
+                            void carregarDados();
+                        }}
                         className="rounded-lg bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
                     >
                         Tentar novamente
