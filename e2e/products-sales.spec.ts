@@ -141,6 +141,48 @@ test.describe("produtos", () => {
     await expect(linhas).toHaveCount(5);
     await expect(page.getByText("Página 1 de 2")).toBeVisible();
   });
+
+  test("atualiza manualmente os dados da listagem", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+
+    let consultas = 0;
+    await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
+      consultas += 1;
+      const dados = consultas === 1
+        ? [produtoAtivo]
+        : [
+            produtoAtivo,
+            {
+              ...produtoAtivo,
+              id: 12,
+              nome: "Calça Jeans Atualizada",
+              codigoBarras: "7890000000012",
+            },
+          ];
+
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify(dados),
+      });
+    });
+
+    await page.goto("/produtos");
+    await expect(page.getByText("Camiseta Básica")).toBeVisible();
+    await expect(page.getByText("Calça Jeans Atualizada", { exact: true })).toHaveCount(0);
+    await expect.poll(() => consultas).toBe(1);
+
+    await page.getByRole("button", { name: "Atualizar lista" }).click();
+    await expect(page.getByText("Calça Jeans Atualizada", { exact: true })).toBeVisible();
+    await expect.poll(() => consultas).toBe(2);
+  });
 });
 
 test.describe("vendas", () => {
