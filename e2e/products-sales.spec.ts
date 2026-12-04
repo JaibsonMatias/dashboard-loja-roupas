@@ -255,7 +255,7 @@ test.describe("histórico e detalhes de vendas", () => {
     await expect(page.getByText("#42")).toBeVisible();
     await expect(page.getByText("Maria da Silva", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("CANCELADA", { exact: true }).first()).toBeVisible();
-    await expect(page.getByText("R$ 99,80", { exact: true }).last()).toBeVisible();
+    await expect(page.locator("main p.text-2xl")).toContainText("99,80");
 
     await page.getByRole("link", { name: "Detalhes" }).click();
 
