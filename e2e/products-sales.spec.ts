@@ -452,8 +452,8 @@ test.describe("detalhes e edição de produtos", () => {
     page.on("dialog", (dialog) => dialog.accept());
     await page.goto("/produtos/editar/10");
     await expect(page.getByRole("heading", { name: "Editar produto" })).toBeVisible();
-    await page.locator("form input[type='text']").nth(0).fill("  Camiseta Atualizada  ");
-    await page.locator("form input[type='text']").nth(1).fill("  SKU-ATUALIZADO  ");
+    await page.locator("form input:not([type='file'])").nth(0).fill("  Camiseta Atualizada  ");
+    await page.locator("form input:not([type='file'])").nth(1).fill("  SKU-ATUALIZADO  ");
     await page.getByRole("button", { name: "Salvar alterações" }).click();
 
     await expect.poll(() => payload).toMatchObject({
