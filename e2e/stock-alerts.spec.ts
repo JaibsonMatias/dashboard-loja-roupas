@@ -112,6 +112,11 @@ test.describe("alertas de estoque", () => {
     let consultas = 0;
 
     await page.route(`${apiOrigin}/produtos/estoque-baixo`, async (route) => {
+      if (route.request().method() === "OPTIONS") {
+        await route.fulfill({ status: 204, headers: corsHeaders });
+        return;
+      }
+
       consultas += 1;
       const produtos = consultas === 1
         ? [produtosComEstoqueBaixo[0]]
