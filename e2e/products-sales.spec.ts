@@ -259,7 +259,7 @@ test.describe("histórico e detalhes de vendas", () => {
 
     await page.getByRole("link", { name: "Detalhes" }).click();
 
-    await expect(page).toHaveURL(/\\/vendas\\/42$/);
+    await expect(page).toHaveURL(/\/vendas\/42$/);
     await expect(page.getByRole("heading", { name: "Venda #42" })).toBeVisible();
     await expect(page.getByText("Maria da Silva")).toBeVisible();
     await expect(page.getByText("CANCELADA")).toBeVisible();
