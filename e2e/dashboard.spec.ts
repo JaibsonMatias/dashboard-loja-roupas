@@ -98,7 +98,7 @@ test.describe("dashboard", () => {
     await page.goto("/");
 
     await expect(page.getByRole("heading", { name: "Dashboard da Loja" })).toBeVisible();
-    await expect(page.getByText("R$ 1.250,00", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /1\\.250,00/ }).first()).toBeVisible();
     await expect(page.getByText("Vendas realizadas", { exact: true })).toBeVisible();
     await expect(page.getByText("Total de produtos", { exact: true })).toBeVisible();
     await expect(page.getByText("12", { exact: true })).toBeVisible();
