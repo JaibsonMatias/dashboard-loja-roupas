@@ -95,6 +95,52 @@ test.describe("produtos", () => {
       page.getByText("Nenhum produto encontrado com os filtros selecionados."),
     ).toBeVisible();
   });
+
+  test("navega entre páginas da listagem de produtos", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+
+    const produtos = Array.from({ length: 6 }, (_, indice) => ({
+      ...produtoAtivo,
+      id: indice + 1,
+      nome: `Produto ${indice + 1}`,
+      codigoBarras: `789000000000${indice + 1}`,
+    }));
+
+    await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify(produtos),
+      });
+    });
+
+    await page.goto("/produtos");
+    await page.locator("select").last().selectOption("5");
+
+    const linhas = page.locator("tbody tr");
+    await expect(linhas).toHaveCount(5);
+    await expect(page.getByText("Página 1 de 2")).toBeVisible();
+    await expect(page.getByText("Produto 1", { exact: true })).toBeVisible();
+    await expect(page.getByText("Produto 5", { exact: true })).toBeVisible();
+    await expect(page.getByText("Produto 6", { exact: true })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Próxima" }).click();
+    await expect(linhas).toHaveCount(1);
+    await expect(page.getByText("Página 2 de 2")).toBeVisible();
+    await expect(page.getByText("Produto 6", { exact: true })).toBeVisible();
+    await expect(page.getByText("Produto 1", { exact: true })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Anterior" }).click();
+    await expect(linhas).toHaveCount(5);
+    await expect(page.getByText("Página 1 de 2")).toBeVisible();
+  });
 });
 
 test.describe("vendas", () => {
