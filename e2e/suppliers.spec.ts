@@ -187,4 +187,86 @@ test.describe("gestão de fornecedores", () => {
     await expect(page.getByText("Distribuidora Fashion")).toBeVisible();
     expect(tentativas).toBe(2);
   });
+
+  test("consulta os dados completos de um fornecedor", async ({ page }) => {
+    await autenticar(page);
+    await prepararApi(page);
+
+    await page.route(`${apiOrigin}/fornecedores/7`, async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify(fornecedorAtivo),
+      });
+    });
+
+    await page.goto("/fornecedores/detalhes/7");
+
+    await expect(page.getByRole("heading", { name: "Detalhes do Fornecedor" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Informações cadastrais" })).toBeVisible();
+    await expect(page.getByText("Distribuidora Fashion", { exact: true })).toBeVisible();
+    await expect(page.getByText("12345678000199", { exact: true })).toBeVisible();
+    await expect(page.getByText("11999990000", { exact: true })).toBeVisible();
+    await expect(page.getByText("contato@fashion.example", { exact: true })).toBeVisible();
+    await expect(page.getByText("Rua das Flores, 100", { exact: true })).toBeVisible();
+    await expect(page.getByText("São Paulo", { exact: true })).toBeVisible();
+    await expect(page.getByText("SP", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Editar fornecedor" })).toHaveAttribute("href", "/fornecedores/editar/7");
+  });
+
+  test("carrega e salva alterações cadastrais do fornecedor", async ({ page }) => {
+    await autenticar(page);
+    await prepararApi(page);
+
+    let payload: Record<string, unknown> | undefined;
+    await page.route(`${apiOrigin}/fornecedores/7`, async (route) => {
+      if (route.request().method() === "PUT") {
+        payload = route.request().postDataJSON() as Record<string, unknown>;
+        await route.fulfill({
+          status: 200,
+          headers: corsHeaders,
+          contentType: "application/json",
+          body: JSON.stringify({ ...fornecedorAtivo, ...payload }),
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify(fornecedorAtivo),
+      });
+    });
+
+    await page.route(`${apiOrigin}/fornecedores`, async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify([{ ...fornecedorAtivo, nome: "Distribuidora Atualizada" }]),
+      });
+    });
+
+    await page.goto("/fornecedores/editar/7");
+    await expect(page.getByRole("heading", { name: "Editar Fornecedor" })).toBeVisible();
+    const camposTexto = page.locator("form input[type='text']");
+    await camposTexto.nth(0).fill("  Distribuidora Atualizada  ");
+    await camposTexto.nth(1).fill("  11222333000144  ");
+    await page.locator("form input[type='email']").fill("  compras@atualizada.example  ");
+    await page.getByRole("button", { name: "Salvar alterações" }).click();
+
+    await expect.poll(() => payload).toEqual({
+      nome: "Distribuidora Atualizada",
+      cnpj: "11222333000144",
+      telefone: "11999990000",
+      email: "compras@atualizada.example",
+      endereco: "Rua das Flores, 100",
+      cidade: "São Paulo",
+      estado: "SP",
+    });
+    await expect(page).toHaveURL(/\/fornecedores$/);
+  });
+
 });
