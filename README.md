@@ -58,7 +58,7 @@ npm run start
 Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface são verificados com Playwright em Chromium, incluindo:
 
 - login, proteção de rotas, encerramento de sessão e navegação acessível;
-- pesquisa e filtros de produtos, criação de vendas e validação de estoque;
+- pesquisa e filtros de produtos, criação de vendas, validação de estoque, histórico e detalhes de vendas;
 - consulta, paginação, estado vazio e recuperação de erros na tela de auditoria;
 - pesquisa, filtros, cadastro, inativação, reativação e recuperação de erros na gestão de fornecedores;
 - alertas de estoque baixo, produtos sem estoque, estado vazio e recuperação após falha da API.

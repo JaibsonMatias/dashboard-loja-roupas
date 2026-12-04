@@ -204,3 +204,91 @@ test.describe("vendas", () => {
     await expect(page.getByText("Nenhum produto adicionado.")).toBeVisible();
   });
 });
+
+
+test.describe("histórico e detalhes de vendas", () => {
+  const venda = {
+    id: 42,
+    cliente: { id: cliente.id, nome: cliente.nome },
+    itens: [{ id: 1, nomeProduto: produtoAtivo.nome, quantidade: 2, precoUnitario: 49.9, subtotal: 99.8 }],
+    dataVenda: "2026-12-03T10:00:00",
+    total: 99.8,
+    status: "CANCELADA",
+  };
+
+  test("lista vendas e abre os detalhes com os itens correspondentes", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+
+    await page.route("http://localhost:8080/vendas", async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify([venda]),
+      });
+    });
+    await page.route("http://localhost:8080/vendas/42", async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify(venda),
+      });
+    });
+    await page.route("http://localhost:8080/vendas/42/itens", async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify(venda.itens),
+      });
+    });
+
+    await page.goto("/vendas/historico");
+
+    await expect(page.getByRole("heading", { name: "Histórico de Vendas" })).toBeVisible();
+    await expect(page.getByText("#42")).toBeVisible();
+    await expect(page.getByText("Maria da Silva", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("CANCELADA", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("row").filter({ hasText: "#42" }).getByRole("cell").nth(4)).toContainText("99,80");
+
+    await page.getByRole("link", { name: "Detalhes" }).click();
+
+    await expect(page).toHaveURL(/\/vendas\/42$/);
+    await expect(page.getByRole("heading", { name: "Venda #42" })).toBeVisible();
+    await expect(page.getByText("Maria da Silva", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("CANCELADA", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Produtos vendidos" })).toBeVisible();
+    await expect(page.getByText("Camiseta Básica", { exact: true })).toBeVisible();
+    await expect(page.getByText("R$ 49,90")).toBeVisible();
+    await expect(page.locator("main p.text-2xl")).toContainText("99,80");
+    await expect(page.getByRole("button", { name: "Voltar ao histórico" })).toBeVisible();
+  });
+
+  test("apresenta estado vazio quando ainda não existem vendas", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+    await page.route("http://localhost:8080/vendas", async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify([]),
+      });
+    });
+
+    await page.goto("/vendas/historico");
+
+    await expect(page.getByText("Nenhuma venda encontrada.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Nova Venda" })).toHaveAttribute("href", "/vendas");
+  });
+});
