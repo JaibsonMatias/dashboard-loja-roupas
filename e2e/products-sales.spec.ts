@@ -392,3 +392,78 @@ test.describe("cadastro de produtos", () => {
     expect(requisicoesPost).toBe(1);
   });
 });
+
+
+test.describe("detalhes e edição de produtos", () => {
+  test("exibe os dados completos do produto", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+    await page.route("http://localhost:8080/produtos/10", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify(produtoAtivo),
+      });
+    });
+
+    await page.goto("/produtos/detalhes/10");
+
+    await expect(page.getByRole("heading", { name: "Detalhes do Produto" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Camiseta Básica" })).toBeVisible();
+    await expect(page.getByText("R$ 49,90")).toBeVisible();
+    await expect(page.getByText("R$ 25,00")).toBeVisible();
+    await expect(page.getByText("12 unidades")).toBeVisible();
+    await expect(page.getByText("7890000000010")).toBeVisible();
+  });
+
+  test("carrega e salva alterações do produto", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+    await page.route("http://localhost:8080/categorias**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([{ id: 1, nome: "Camisetas", ativo: true }]) });
+    });
+    await page.route("http://localhost:8080/marcas**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([{ id: 1, nome: "Marca Teste", ativo: true }]) });
+    });
+
+    let payload: Record<string, unknown> | undefined;
+    await page.route("http://localhost:8080/produtos/10", async (route) => {
+      if (await responderPreflight(route)) return;
+      if (route.request().method() === "PUT") {
+        payload = route.request().postDataJSON() as Record<string, unknown>;
+        await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify({ id: 10, ...payload }) });
+        return;
+      }
+      await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify(produtoAtivo) });
+    });
+
+    page.on("dialog", (dialog) => dialog.accept());
+    await page.goto("/produtos/editar/10");
+    await expect(page.getByRole("heading", { name: "Editar produto" })).toBeVisible();
+    await page.locator("form input[type='text']").nth(0).fill("  Camiseta Atualizada  ");
+    await page.locator("form input[type='text']").nth(1).fill("  SKU-ATUALIZADO  ");
+    await page.getByRole("button", { name: "Salvar alterações" }).click();
+
+    await expect.poll(() => payload).toMatchObject({
+      nome: "Camiseta Atualizada",
+      codigoBarras: "SKU-ATUALIZADO",
+      categoria: "Camisetas",
+      preco: 49.9,
+      quantidadeEstoque: 12,
+      ativo: true,
+    });
+    await expect(page).toHaveURL(/\/produtos$/);
+  });
+});
