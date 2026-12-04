@@ -71,6 +71,7 @@ test.describe("produtos", () => {
     });
     await page.route("http://localhost:8080/produtos**", async (route) => {
       if (await responderPreflight(route)) return;
+      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
@@ -116,6 +117,7 @@ test.describe("vendas", () => {
     });
 
     await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
@@ -186,6 +188,7 @@ test.describe("vendas", () => {
       });
     });
     await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
@@ -305,12 +308,15 @@ test.describe("cadastro de produtos", () => {
       await route.fallback();
     });
     await page.route("http://localhost:8080/categorias**", async (route) => {
+      if (await responderPreflight(route)) return;
       await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([{ id: 1, nome: "Jaquetas", ativo: true }]) });
     });
     await page.route("http://localhost:8080/marcas**", async (route) => {
+      if (await responderPreflight(route)) return;
       await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([{ id: 2, nome: "Marca Teste", ativo: true }]) });
     });
     await page.route("http://localhost:8080/fornecedores/ativos**", async (route) => {
+      if (await responderPreflight(route)) return;
       await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([{ id: 3, nome: "Fornecedor Teste", ativo: true }]) });
     });
   }
@@ -332,6 +338,7 @@ test.describe("cadastro de produtos", () => {
     await prepararCadastro(page);
     let payload: Record<string, unknown> | undefined;
     await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
       if (route.request().method() === "POST") {
         payload = route.request().postDataJSON() as Record<string, unknown>;
         await route.fulfill({ status: 201, headers: corsHeaders, contentType: "application/json", body: JSON.stringify({ id: 99, ...payload }) });
@@ -367,6 +374,7 @@ test.describe("cadastro de produtos", () => {
     await prepararCadastro(page);
     let requisicoesPost = 0;
     await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
       if (route.request().method() === "POST") {
         requisicoesPost += 1;
         await route.fulfill({ status: 409, headers: corsHeaders, contentType: "application/json", body: JSON.stringify({ message: "Conflito" }) });
