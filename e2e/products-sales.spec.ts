@@ -227,7 +227,7 @@ test.describe("vendas", () => {
     });
 
     await page.goto("/vendas");
-    await expect(page.getByRole("alert")).toContainText("Não foi possível carregar clientes e produtos.");
+    await expect(page.locator("main section[role=\"alert\"]")).toContainText("Não foi possível carregar clientes e produtos.");
     await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
     await expect.poll(() => consultasClientes).toBe(1);
 
