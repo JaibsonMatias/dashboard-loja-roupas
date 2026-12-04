@@ -62,8 +62,43 @@ export default function VendasPage() {
     }, []);
 
     useEffect(() => {
-        void carregarDados();
-    }, [carregarDados]);
+        let ativo = true;
+
+        Promise.all([listarClientes(), listarProdutos()])
+            .then(([listaClientes, listaProdutos]) => {
+                if (!ativo) return;
+
+                setErroCarregamento("");
+                setClientes(listaClientes);
+
+                const produtosDisponiveis = listaProdutos.filter(
+                    produto => produto.ativo && produto.quantidadeEstoque > 0
+                );
+                setProdutos(produtosDisponiveis);
+
+                const parametros = new URLSearchParams(window.location.search);
+                const produtoIdUrl = Number(parametros.get("produtoId"));
+
+                if (
+                    produtoIdUrl &&
+                    produtosDisponiveis.some(produto => produto.id === produtoIdUrl)
+                ) {
+                    setProdutoId(String(produtoIdUrl));
+                }
+            })
+            .catch(error => {
+                if (!ativo) return;
+                console.error(error);
+                setErroCarregamento("Não foi possível carregar clientes e produtos. Verifique a conexão e tente novamente.");
+            })
+            .finally(() => {
+                if (ativo) setCarregando(false);
+            });
+
+        return () => {
+            ativo = false;
+        };
+    }, []);
 
     const adicionarProduto = () => {
 
