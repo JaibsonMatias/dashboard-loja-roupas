@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 
 import {
     listarClientes,
@@ -24,25 +24,58 @@ export default function VendasPage() {
 
     const [carregando, setCarregando] = useState(true);
     const [salvando, setSalvando] = useState(false);
+    const [erroCarregamento, setErroCarregamento] = useState("");
+
+    const carregarDados = useCallback(async () => {
+        try {
+            const [listaClientes, listaProdutos] = await Promise.all([
+                listarClientes(),
+                listarProdutos(),
+            ]);
+
+            setErroCarregamento("");
+            setClientes(listaClientes);
+            const produtosDisponiveis = listaProdutos.filter(
+                produto =>
+                    produto.ativo &&
+                    produto.quantidadeEstoque > 0
+            );
+
+            setProdutos(produtosDisponiveis);
+
+            // Verifica se veio um produto selecionado pela página de Produtos
+            const parametros = new URLSearchParams(window.location.search);
+            const produtoIdUrl = Number(parametros.get("produtoId"));
+
+            if (
+                produtoIdUrl &&
+                produtosDisponiveis.some(produto => produto.id === produtoIdUrl)
+            ) {
+                setProdutoId(String(produtoIdUrl));
+            }
+        } catch (error) {
+            console.error(error);
+            setErroCarregamento("Não foi possível carregar clientes e produtos. Verifique a conexão e tente novamente.");
+        } finally {
+            setCarregando(false);
+        }
+    }, []);
 
     useEffect(() => {
-        async function carregarDados() {
-            try {
-                const [listaClientes, listaProdutos] = await Promise.all([
-                    listarClientes(),
-                    listarProdutos(),
-                ]);
+        let ativo = true;
 
+        Promise.all([listarClientes(), listarProdutos()])
+            .then(([listaClientes, listaProdutos]) => {
+                if (!ativo) return;
+
+                setErroCarregamento("");
                 setClientes(listaClientes);
-                const produtosDisponiveis = listaProdutos.filter(
-                    produto =>
-                        produto.ativo &&
-                        produto.quantidadeEstoque > 0
-                );
 
+                const produtosDisponiveis = listaProdutos.filter(
+                    produto => produto.ativo && produto.quantidadeEstoque > 0
+                );
                 setProdutos(produtosDisponiveis);
 
-// Verifica se veio um produto selecionado pela página de Produtos
                 const parametros = new URLSearchParams(window.location.search);
                 const produtoIdUrl = Number(parametros.get("produtoId"));
 
@@ -52,17 +85,19 @@ export default function VendasPage() {
                 ) {
                     setProdutoId(String(produtoIdUrl));
                 }
-
-            } catch (error) {
+            })
+            .catch(error => {
+                if (!ativo) return;
                 console.error(error);
-                alert("Erro ao carregar clientes e produtos.");
+                setErroCarregamento("Não foi possível carregar clientes e produtos. Verifique a conexão e tente novamente.");
+            })
+            .finally(() => {
+                if (ativo) setCarregando(false);
+            });
 
-            } finally {
-                setCarregando(false);
-            }
-        }
-
-        void carregarDados();
+        return () => {
+            ativo = false;
+        };
     }, []);
 
     const adicionarProduto = () => {
@@ -182,9 +217,30 @@ export default function VendasPage() {
 
     if (carregando) {
         return (
-            <div className="p-8 text-center">
+            <div className="p-8 text-center" role="status">
                 Carregando dados...
             </div>
+        );
+    }
+
+    if (erroCarregamento) {
+        return (
+            <main className="min-h-screen bg-gray-50 p-4 md:p-8">
+                <section className="mx-auto max-w-2xl rounded-xl bg-white p-6 text-center shadow-sm" role="alert">
+                    <h1 className="mb-2 text-xl font-semibold text-gray-800">Não foi possível preparar a venda</h1>
+                    <p className="mb-5 text-gray-600">{erroCarregamento}</p>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setCarregando(true);
+                            void carregarDados();
+                        }}
+                        className="rounded-lg bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
+                    >
+                        Tentar novamente
+                    </button>
+                </section>
+            </main>
         );
     }
 
@@ -326,7 +382,7 @@ export default function VendasPage() {
                                                 R$ {(produto.preco * item.quantidade).toFixed(2)}
                                             </td>
 
-                                            <td className="p-3text-gray-500">
+                                            <td className="p-3 text-gray-500">
                                                 <button
                                                     type="button"
                                                     onClick={() => removerProduto(item.produtoId)}

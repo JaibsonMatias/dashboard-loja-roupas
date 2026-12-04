@@ -186,6 +186,58 @@ test.describe("produtos", () => {
 });
 
 test.describe("vendas", () => {
+  test("permite tentar novamente quando o carregamento inicial falha", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+
+    let consultasClientes = 0;
+    await page.route("http://localhost:8080/clientes**", async (route) => {
+      if (await responderPreflight(route)) return;
+      consultasClientes += 1;
+
+      if (consultasClientes === 1) {
+        await route.fulfill({
+          status: 503,
+          headers: corsHeaders,
+          contentType: "application/json",
+          body: JSON.stringify({ message: "Serviço temporariamente indisponível" }),
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify([cliente]),
+      });
+    });
+    await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify([produtoAtivo]),
+      });
+    });
+
+    await page.goto("/vendas");
+    await expect(page.locator("main section[role=\"alert\"]")).toContainText("Não foi possível carregar clientes e produtos.");
+    await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+    await expect.poll(() => consultasClientes).toBe(1);
+
+    await page.getByRole("button", { name: "Tentar novamente" }).click();
+
+    await expect(page.getByRole("heading", { name: "Nova Venda" })).toBeVisible();
+    await expect(page.locator("select").nth(0).getByRole("option", { name: "Maria da Silva" })).toBeAttached();
+    await expect.poll(() => consultasClientes).toBe(2);
+  });
+
   test("adiciona produto, calcula total e envia a venda", async ({ page }) => {
     await autenticar(page);
 
