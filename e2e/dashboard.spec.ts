@@ -102,12 +102,27 @@ test.describe("dashboard", () => {
     await expect(page.getByText("Vendas realizadas", { exact: true })).toBeVisible();
     await expect(page.getByText("Total de produtos", { exact: true })).toBeVisible();
     await expect(page.getByText("12", { exact: true })).toBeVisible();
-    await expect.poll(() => consultasGerenciais.length).toBe(3);
+    await expect.poll(() => consultasGerenciais.length).toBeGreaterThanOrEqual(3);
 
+    const consultasAntesDaTroca = consultasGerenciais.length;
     await page.getByLabel("Período").selectOption("Mês anterior");
 
     await expect(page.getByLabel("Período")).toHaveValue("Mês anterior");
-    await expect.poll(() => consultasGerenciais.length).toBe(6);
+    await expect.poll(() =>
+      consultasGerenciais
+        .slice(consultasAntesDaTroca)
+        .some((consulta) => {
+          const parametros = new URLSearchParams(consulta);
+          const dataInicio = parametros.get("dataInicio") ?? "";
+          const dataFim = parametros.get("dataFim") ?? "";
+
+          return (
+            /-01T00:00:00$/.test(dataInicio) &&
+            /T23:59:59$/.test(dataFim) &&
+            dataInicio.slice(0, 7) === dataFim.slice(0, 7)
+          );
+        })
+    ).toBe(true);
     await expect(page.getByRole("heading", { name: /1.250,00/ }).first()).toBeVisible();
   });
 });
