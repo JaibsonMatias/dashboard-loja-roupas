@@ -343,7 +343,106 @@ test.describe("vendas", () => {
     await expect(page.getByText("Nenhum produto adicionado.")).toBeVisible();
     await expect(page.getByText("R$ 0.00", { exact: true })).toBeVisible();
   });
+
+  test("mantém o carrinho após falha da API e permite tentar novamente", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+    await page.route("http://localhost:8080/clientes**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify([cliente]),
+      });
+    });
+    await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify([produtoAtivo]),
+      });
+    });
+
+    let tentativas = 0;
+    const payloads: unknown[] = [];
+    const mensagensDialog: string[] = [];
+    await page.route("http://localhost:8080/vendas**", async (route) => {
+      if (await responderPreflight(route)) return;
+      if (route.request().method() !== "POST") {
+        await route.continue();
+        return;
+      }
+
+      tentativas += 1;
+      payloads.push(route.request().postDataJSON());
+
+      if (tentativas === 1) {
+        await route.fulfill({
+          status: 409,
+          headers: corsHeaders,
+          contentType: "text/plain",
+          body: "Estoque insuficiente no momento.",
+        });
+        return;
+      }
+
+      await route.fulfill({
+        status: 201,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: 43,
+          cliente: { id: cliente.id, nome: cliente.nome },
+          itens: [],
+          dataVenda: "2026-12-04T10:00:00",
+          total: 99.8,
+          status: "FINALIZADA",
+        }),
+      });
+    });
+
+    page.on("dialog", async (dialog) => {
+      mensagensDialog.push(dialog.message());
+      await dialog.accept();
+    });
+
+    await page.goto("/vendas");
+    await page.locator("select").nth(0).selectOption(String(cliente.id));
+    await page.locator("select").nth(1).selectOption(String(produtoAtivo.id));
+    await page.getByPlaceholder("Quantidade").fill("2");
+    await page.getByRole("button", { name: "Adicionar produto" }).click();
+
+    await page.getByRole("button", { name: "Finalizar venda" }).click();
+
+    await expect.poll(() => tentativas).toBe(1);
+    await expect.poll(() => mensagensDialog.length).toBe(1);
+    expect(mensagensDialog[0]).toBe("Estoque insuficiente no momento.");
+
+    const linhaProduto = page.getByRole("row").filter({ hasText: "Camiseta Básica" });
+    await expect(linhaProduto).toBeVisible();
+    await expect(linhaProduto.getByRole("cell").nth(2)).toHaveText("2");
+    await expect(page.getByText("R$ 99.80", { exact: true }).last()).toBeVisible();
+
+    await page.getByRole("button", { name: "Finalizar venda" }).click();
+
+    await expect.poll(() => tentativas).toBe(2);
+    await expect.poll(() => mensagensDialog.length).toBe(2);
+    expect(mensagensDialog[1]).toBe("Venda #43 realizada com sucesso!");
+    expect(payloads).toEqual([
+      { clienteId: cliente.id, itens: [{ produtoId: produtoAtivo.id, quantidade: 2 }] },
+      { clienteId: cliente.id, itens: [{ produtoId: produtoAtivo.id, quantidade: 2 }] },
+    ]);
+    await expect(page.getByText("Nenhum produto adicionado.")).toBeVisible();
+  });
 });
+
 
 
 test.describe("histórico e detalhes de vendas", () => {
