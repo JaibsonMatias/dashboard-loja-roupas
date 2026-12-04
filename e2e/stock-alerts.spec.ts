@@ -106,4 +106,31 @@ test.describe("alertas de estoque", () => {
     await expect(page.getByText("Camiseta Básica")).toBeVisible();
     expect(tentativas).toBe(2);
   });
+
+  test("atualiza a lista e os indicadores após uma nova consulta manual", async ({ page }) => {
+    await prepararPagina(page);
+    let consultas = 0;
+
+    await page.route(`${apiOrigin}/produtos/estoque-baixo`, async (route) => {
+      consultas += 1;
+      const produtos = consultas === 1
+        ? [produtosComEstoqueBaixo[0]]
+        : produtosComEstoqueBaixo;
+      await responderEstoque(route, produtos);
+    });
+
+    await page.goto("/estoque/alertas");
+
+    await expect(page.getByText("Camiseta Básica")).toBeVisible();
+    await expect(page.getByText("Calça Jeans")).toHaveCount(0);
+    await expect(page.getByText("Produtos com estoque baixo").locator(".."))
+      .toContainText("1");
+
+    await page.getByRole("button", { name: "Atualizar alertas" }).click();
+
+    await expect(page.getByText("Calça Jeans")).toBeVisible();
+    await expect(page.getByText("Produtos com estoque baixo").locator(".."))
+      .toContainText("2");
+    expect(consultas).toBe(2);
+  });
 });
