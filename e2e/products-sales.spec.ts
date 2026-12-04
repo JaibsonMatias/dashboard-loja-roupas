@@ -294,6 +294,55 @@ test.describe("vendas", () => {
 
     await expect(page.getByText("Nenhum produto adicionado.")).toBeVisible();
   });
+
+  test("soma quantidades do mesmo produto e permite removê-lo do carrinho", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+    await page.route("http://localhost:8080/clientes**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify([cliente]),
+      });
+    });
+    await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify([produtoAtivo]),
+      });
+    });
+
+    await page.goto("/vendas");
+    const seletorProduto = page.locator("select").nth(1);
+    const campoQuantidade = page.getByPlaceholder("Quantidade");
+
+    await seletorProduto.selectOption(String(produtoAtivo.id));
+    await campoQuantidade.fill("2");
+    await page.getByRole("button", { name: "Adicionar produto" }).click();
+
+    await seletorProduto.selectOption(String(produtoAtivo.id));
+    await campoQuantidade.fill("3");
+    await page.getByRole("button", { name: "Adicionar produto" }).click();
+
+    const linhaProduto = page.getByRole("row").filter({ hasText: "Camiseta Básica" });
+    await expect(linhaProduto).toHaveCount(1);
+    await expect(linhaProduto.getByRole("cell").nth(2)).toHaveText("5");
+    await expect(linhaProduto.getByRole("cell").nth(3)).toContainText("249.50");
+    await expect(page.getByText("R$ 249.50", { exact: true }).last()).toBeVisible();
+
+    await linhaProduto.getByRole("button", { name: "Remover" }).click();
+    await expect(page.getByText("Nenhum produto adicionado.")).toBeVisible();
+    await expect(page.getByText("R$ 0.00", { exact: true })).toBeVisible();
+  });
 });
 
 
