@@ -59,7 +59,7 @@ Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface s
 
 - login, proteção de rotas, encerramento de sessão e navegação acessível;
 - carregamento dos indicadores do dashboard e atualização dos relatórios ao trocar o período;
-- pesquisa, filtros, paginação e atualização manual da listagem de produtos, cadastro com validação de dados e relacionamentos, tratamento de código de barras duplicado, criação de vendas, validação de estoque, consolidação de quantidades repetidas no carrinho, remoção de itens, preservação do carrinho e nova tentativa após falha da API, histórico e detalhes de vendas;
+- pesquisa, filtros, paginação e atualização manual da listagem de produtos, cadastro com validação de dados e relacionamentos, tratamento de código de barras duplicado, criação de vendas, recuperação de falha no carregamento inicial, validação de estoque, consolidação de quantidades repetidas no carrinho, remoção de itens, preservação do carrinho e nova tentativa após falha da API, histórico e detalhes de vendas;
 - consulta, paginação, estado vazio e recuperação de erros na tela de auditoria;
 - pesquisa, filtros, cadastro, detalhes, edição, inativação, reativação e recuperação de erros na gestão de fornecedores;
 - alertas de estoque baixo, produtos sem estoque, estado vazio e recuperação após falha da API.
