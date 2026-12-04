@@ -71,6 +71,7 @@ test.describe("produtos", () => {
     });
     await page.route("http://localhost:8080/produtos**", async (route) => {
       if (await responderPreflight(route)) return;
+      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
@@ -116,6 +117,7 @@ test.describe("vendas", () => {
     });
 
     await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
@@ -186,6 +188,7 @@ test.describe("vendas", () => {
       });
     });
     await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
@@ -290,5 +293,102 @@ test.describe("histórico e detalhes de vendas", () => {
 
     await expect(page.getByText("Nenhuma venda encontrada.")).toBeVisible();
     await expect(page.getByRole("link", { name: "Nova Venda" })).toHaveAttribute("href", "/vendas");
+  });
+});
+
+
+test.describe("cadastro de produtos", () => {
+  async function prepararCadastro(page: import("@playwright/test").Page) {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("loja_roupas_access_token", "e2e-token");
+    });
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+    await page.route("http://localhost:8080/categorias**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([{ id: 1, nome: "Jaquetas", ativo: true }]) });
+    });
+    await page.route("http://localhost:8080/marcas**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([{ id: 2, nome: "Marca Teste", ativo: true }]) });
+    });
+    await page.route("http://localhost:8080/fornecedores/ativos**", async (route) => {
+      if (await responderPreflight(route)) return;
+      await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([{ id: 3, nome: "Fornecedor Teste", ativo: true }]) });
+    });
+  }
+
+  async function preencherProduto(page: import("@playwright/test").Page) {
+    await page.getByPlaceholder("Ex.: Camiseta Básica").fill("  Jaqueta Teste  ");
+    await page.getByPlaceholder("Digite o código").fill(" SKU-TESTE-01 ");
+    await page.getByPlaceholder("Descreva o produto").fill(" Produto de teste E2E ");
+    await page.locator("select").nth(0).selectOption("1");
+    await page.locator("select").nth(1).selectOption("2");
+    await page.locator("select").nth(2).selectOption("3");
+    await page.locator('input[type="number"]').nth(0).fill("40");
+    await page.locator('input[type="number"]').nth(1).fill("89.90");
+    await page.locator('input[type="number"]').nth(2).fill("12");
+    await page.locator('input[type="number"]').nth(3).fill("4");
+  }
+
+  test("cadastra produto com dados normalizados e relacionamentos", async ({ page }) => {
+    await prepararCadastro(page);
+    let payload: Record<string, unknown> | undefined;
+    await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
+      if (route.request().method() === "POST") {
+        payload = route.request().postDataJSON() as Record<string, unknown>;
+        await route.fulfill({ status: 201, headers: corsHeaders, contentType: "application/json", body: JSON.stringify({ id: 99, ...payload }) });
+        return;
+      }
+      await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([]) });
+    });
+
+    page.on("dialog", (dialog) => dialog.accept());
+    await page.goto("/produtos/novo");
+    await expect(page.getByRole("heading", { name: "Cadastrar produto" })).toBeVisible();
+    await preencherProduto(page);
+    await page.getByRole("button", { name: "Salvar produto" }).click();
+
+    await expect.poll(() => payload).toEqual({
+      nome: "Jaqueta Teste",
+      descricao: "Produto de teste E2E",
+      codigoBarras: "SKU-TESTE-01",
+      categoria: "Jaquetas",
+      categoriaRelacionada: { id: 1, nome: "Jaquetas", ativo: true },
+      marca: { id: 2, nome: "Marca Teste", ativo: true },
+      fornecedor: { id: 3 },
+      precoCusto: 40,
+      preco: 89.9,
+      quantidadeEstoque: 12,
+      estoqueMinimo: 4,
+      ativo: true,
+    });
+    await expect(page).toHaveURL(/\/produtos$/);
+  });
+
+  test("informa quando o código de barras já está cadastrado", async ({ page }) => {
+    await prepararCadastro(page);
+    let requisicoesPost = 0;
+    await page.route("http://localhost:8080/produtos**", async (route) => {
+      if (await responderPreflight(route)) return;
+      if (route.request().method() === "POST") {
+        requisicoesPost += 1;
+        await route.fulfill({ status: 409, headers: corsHeaders, contentType: "application/json", body: JSON.stringify({ message: "Conflito" }) });
+        return;
+      }
+      await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([]) });
+    });
+
+    await page.goto("/produtos/novo");
+    await preencherProduto(page);
+    await page.getByRole("button", { name: "Salvar produto" }).click();
+
+    await expect(page.getByText("Já existe um produto cadastrado com esse código de barras.")).toBeVisible();
+    await expect(page.getByPlaceholder("Ex.: Camiseta Básica")).toHaveValue("  Jaqueta Teste  ");
+    expect(requisicoesPost).toBe(1);
   });
 });
