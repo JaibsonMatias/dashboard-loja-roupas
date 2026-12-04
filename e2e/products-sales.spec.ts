@@ -253,20 +253,20 @@ test.describe("histórico e detalhes de vendas", () => {
 
     await expect(page.getByRole("heading", { name: "Histórico de Vendas" })).toBeVisible();
     await expect(page.getByText("#42")).toBeVisible();
-    await expect(page.getByText("Maria da Silva")).toBeVisible();
-    await expect(page.getByText("CANCELADA")).toBeVisible();
-    await expect(page.getByText("R$ 99,80")).toBeVisible();
+    await expect(page.getByText("Maria da Silva", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("CANCELADA", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("R$ 99,80", { exact: true }).last()).toBeVisible();
 
     await page.getByRole("link", { name: "Detalhes" }).click();
 
     await expect(page).toHaveURL(/\/vendas\/42$/);
     await expect(page.getByRole("heading", { name: "Venda #42" })).toBeVisible();
-    await expect(page.getByText("Maria da Silva")).toBeVisible();
-    await expect(page.getByText("CANCELADA")).toBeVisible();
+    await expect(page.getByText("Maria da Silva", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("CANCELADA", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Produtos vendidos" })).toBeVisible();
     await expect(page.getByText("Camiseta Básica", { exact: true })).toBeVisible();
     await expect(page.getByText("R$ 49,90")).toBeVisible();
-    await expect(page.getByText("R$ 99,80")).toBeVisible();
+    await expect(page.getByText("R$ 99,80", { exact: true }).last()).toBeVisible();
     await expect(page.getByRole("button", { name: "Voltar ao histórico" })).toBeVisible();
   });
 
