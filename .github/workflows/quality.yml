@@ -9,9 +9,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: frontend-quality-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality:
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -24,9 +29,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Install Playwright for browser tests
-        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -46,7 +48,27 @@ jobs:
           NEXT_PUBLIC_API_URL: http://localhost:8080
 
       - name: End-to-end tests
-        run: npx playwright test
+        run: npm run e2e
+
+
+      - name: Validate AI agent profiles
+        shell: bash
+        run: |
+          test -f AI_AGENTS.md
+          test "$(find .github/agents -maxdepth 1 -type f -name '*.agent.md' | wc -l)" -eq 9
+          for file in .github/agents/*.agent.md; do
+            test -s "$file"
+            head -n 1 "$file" | grep -qx -- '---'
+            awk 'NR > 1 && /^---$/ { found = 1; exit } END { exit !found }' "$file"
+          done
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.32.3
+
+      - name: Validate Kubernetes manifests
+        run: kubectl kustomize k8s/base > /dev/null
 
       - name: Build frontend Docker image
         run: docker build --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 -t loja-roupas-dashboard:ci .
