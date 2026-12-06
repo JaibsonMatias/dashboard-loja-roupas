@@ -48,5 +48,14 @@ jobs:
       - name: End-to-end tests
         run: npx playwright test
 
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.32.3
+
+      - name: Validate Kubernetes manifests
+        run: kubectl kustomize k8s/base > /dev/null
+
       - name: Build frontend Docker image
         run: docker build --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 -t loja-roupas-dashboard:ci .
