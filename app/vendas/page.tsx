@@ -62,11 +62,7 @@ export default function VendasPage() {
     }, []);
 
     useEffect(() => {
-        const agendamento = window.setTimeout(() => {
-            void carregarDados();
-        }, 0);
-
-        return () => window.clearTimeout(agendamento);
+        void carregarDados();
     }, [carregarDados]);
 
     const adicionarProduto = () => {
