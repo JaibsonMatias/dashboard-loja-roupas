@@ -82,9 +82,9 @@ export default function VendasPage() {
         }
 
         try {
-            setItens((atuais) =>
+            setItens(
                 adicionarItemAoCarrinho(
-                    atuais,
+                    itens,
                     id,
                     qtd,
                     produto.quantidadeEstoque
