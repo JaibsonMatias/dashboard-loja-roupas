@@ -69,4 +69,17 @@ test.describe("autenticação", () => {
     await expect(page.getByLabel("Senha")).toHaveAttribute("type", "password");
     await expect(page.getByRole("button", { name: "Entrar" })).toBeEnabled();
   });
+
+  test("impede o envio quando os campos obrigatórios estão vazios", async ({ page }) => {
+    await page.goto("/login");
+    const usuario = page.getByLabel("Usuário");
+    const senha = page.getByLabel("Senha");
+
+    await page.getByRole("button", { name: "Entrar" }).click();
+
+    await expect(usuario).toBeFocused();
+    await expect(usuario).toHaveJSProperty("validity.valid", false);
+    await expect(senha).toHaveJSProperty("validity.valid", false);
+    await expect(page).toHaveURL(/\/login$/);
+  });
 });
