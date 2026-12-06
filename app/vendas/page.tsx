@@ -2,6 +2,8 @@
 
 import {useCallback, useEffect, useState} from "react";
 
+import { adicionarItemAoCarrinho, calcularTotalCarrinho } from "@/services/sales-cart-utils.mjs";
+
 import {
     listarClientes,
     listarProdutos,
@@ -70,68 +72,36 @@ export default function VendasPage() {
     }, [carregarDados]);
 
     const adicionarProduto = () => {
-
         const id = Number(produtoId);
         const qtd = Number(quantidade);
-
-        const produto = produtos.find(item => item.id === id);
+        const produto = produtos.find((item) => item.id === id);
 
         if (!produto) {
             alert("Selecione um produto.");
             return;
         }
 
-        if (!Number.isInteger(qtd) || qtd <= 0) {
-            alert("Informe uma quantidade válida.");
-            return;
+        try {
+            setItens(
+                adicionarItemAoCarrinho(
+                    itens,
+                    id,
+                    qtd,
+                    produto.quantidadeEstoque
+                )
+            );
+            setProdutoId("");
+            setQuantidade("1");
+        } catch (error) {
+            alert(error instanceof Error ? error.message : "Não foi possível adicionar o produto.");
         }
-
-        const itemExistente = itens.find(
-            item => item.produtoId === id
-        );
-
-        const quantidadeTotal = itemExistente
-            ? itemExistente.quantidade + qtd
-            : qtd;
-
-        if (quantidadeTotal > produto.quantidadeEstoque) {
-            alert("Quantidade maior que o estoque disponível.");
-            return;
-        }
-
-        if (itemExistente) {
-            setItens(itens.map(item =>
-                item.produtoId === id
-                    ? {...item, quantidade: quantidadeTotal}
-                    : item
-            ));
-        } else {
-            setItens([
-                ...itens,
-                {
-                    produtoId: id,
-                    quantidade: qtd,
-                },
-            ]);
-        }
-
-        setProdutoId("");
-        setQuantidade("1");
     };
 
     const removerProduto = (id: number) => {
         setItens(itens.filter(item => item.produtoId !== id));
     };
 
-    const totalVenda = itens.reduce((total, item) => {
-        const produto = produtos.find(
-            produto => produto.id === item.produtoId
-        );
-
-        return total + (
-            produto ? produto.preco * item.quantidade : 0
-        );
-    }, 0);
+    const totalVenda = calcularTotalCarrinho(itens, produtos);
 
     const finalizarVenda = async () => {
 
