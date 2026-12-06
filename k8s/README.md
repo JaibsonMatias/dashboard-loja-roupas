@@ -4,7 +4,7 @@ Os arquivos em `k8s/base/` fornecem uma base de Deployment e Service para o dash
 
 ## Antes de aplicar
 
-1. Publique a imagem e substitua a referência em `deployment.yaml` pelo registry/tag aprovado.
+1. Publique a imagem com uma tag imutável baseada no SHA do commit ou use um digest OCI. Substitua o marcador em `deployment.yaml` pela referência exata da imagem publicada; evite `:latest`.
 2. Construa a imagem com `NEXT_PUBLIC_API_URL` apontando para a URL pública correta da API. Essa variável é incorporada ao bundle durante o build; alterar apenas uma variável no Pod não muda o valor já compilado.
 3. Valide e aplique:
 
