@@ -31,8 +31,8 @@ jobs:
           code=$(curl --silent --show-error --location --max-time 20 --retry 2 --output /dev/null --write-out '%{http_code}' "$PRODUCTION_URL" || true)
           if ! [[ "$code" =~ ^[0-9]{3}$ ]] || [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
             title='[monitoring] Dashboard indisponível em produção'
-            gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q . || \
-              gh issue create --title "$title" --body "Health check falhou em $(date -u +%FT%TZ). HTTP: ${code:-sem resposta}. O corpo da resposta não foi armazenado."
+            gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q . || \
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "Health check falhou em $(date -u +%FT%TZ). HTTP: ${code:-sem resposta}. O corpo da resposta não foi armazenado."
             exit 1
           fi
           echo "Dashboard saudável: HTTP $code"
