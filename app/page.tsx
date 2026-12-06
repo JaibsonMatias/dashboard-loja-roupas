@@ -4,6 +4,8 @@ import {useEffect, useState} from "react";
 import Link from "next/link";
 
 
+import { obterIntervalosRelatorio } from "@/services/report-date-utils.mjs";
+
 import {
   BarChart,
   Bar,
@@ -100,108 +102,9 @@ export default function Home() {
         setCarregando(true);
         setErro("");
 
-        const agora = new Date();
+        const { inicio, fim, inicioAtual, fimAtual, inicioAnterior, fimAnterior } =
+            obterIntervalosRelatorio(periodo as "Este mês" | "Mês anterior" | "Este ano");
 
-        let dataInicio: Date;
-        let dataFim: Date;
-
-        if (periodo === "Este mês") {
-          dataInicio = new Date(
-              agora.getFullYear(),
-              agora.getMonth(),
-              1
-          );
-
-          dataFim = new Date(
-              agora.getFullYear(),
-              agora.getMonth() + 1,
-              0
-          );
-        } else if (periodo === "Mês anterior") {
-          dataInicio = new Date(
-              agora.getFullYear(),
-              agora.getMonth() - 1,
-              1
-          );
-
-          dataFim = new Date(
-              agora.getFullYear(),
-              agora.getMonth(),
-              0
-          );
-        } else {
-          dataInicio = new Date(
-              agora.getFullYear(),
-              0,
-              1
-          );
-
-          dataFim = new Date(
-              agora.getFullYear(),
-              11,
-              31
-          );
-        }
-
-        const formatarData = (
-            data: Date,
-            horario: string
-        ) => {
-          const ano = data.getFullYear();
-          const mes = String(data.getMonth() + 1).padStart(2, "0");
-          const dia = String(data.getDate()).padStart(2, "0");
-
-          return `${ano}-${mes}-${dia}T${horario}`;
-        };
-
-        const inicio = formatarData(dataInicio, "00:00:00");
-        const fim = formatarData(dataFim, "23:59:59");
-
-        // Datas do mês atual
-        const inicioMesAtual = new Date(
-            agora.getFullYear(),
-            agora.getMonth(),
-            1
-        );
-
-        const fimMesAtual = new Date(
-            agora.getFullYear(),
-            agora.getMonth(),
-            agora.getDate()
-        );
-
-// Datas do mesmo período do mês anterior
-        const inicioMesAnterior = new Date(
-            agora.getFullYear(),
-            agora.getMonth() - 1,
-            1
-        );
-
-        const ultimoDiaMesAnterior = new Date(
-            agora.getFullYear(),
-            agora.getMonth(),
-            0
-        ).getDate();
-
-        const diaFinalComparacao = Math.min(
-            agora.getDate(),
-            ultimoDiaMesAnterior
-        );
-
-        const fimMesAnterior = new Date(
-            agora.getFullYear(),
-            agora.getMonth() - 1,
-            diaFinalComparacao
-        );
-
-// Formatação das datas
-        const inicioAtual = formatarData(inicioMesAtual, "00:00:00");
-        const fimAtual = formatarData(fimMesAtual, "23:59:59");
-
-        const inicioAnterior = formatarData(inicioMesAnterior, "00:00:00");
-        const fimAnterior = formatarData(fimMesAnterior, "23:59:59");
-
-// Consultar os relatórios
         const [dados, dadosDiarios, dadosMesAtual, dadosMesAnterior] =
             await Promise.all([
               buscarRelatorioGerencial(inicio, fim),
