@@ -23,7 +23,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: dashboard
-          image: ghcr.io/jaibsonmatias/dashboard-loja-roupas:latest
+          # Replace with an immutable commit-SHA tag or image digest for each release.
+          image: ghcr.io/jaibsonmatias/dashboard-loja-roupas:sha-REPLACE_WITH_COMMIT_SHA
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
