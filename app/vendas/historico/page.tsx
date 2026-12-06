@@ -117,7 +117,7 @@ export default function HistoricoVendasPage() {
                 </div>
             )}
 
-            {!erro && vendas.length > 0 && (
+            {!carregando && !erro && vendas.length > 0 && (
                 <>
                     <div className="overflow-x-auto rounded-xl bg-white shadow">
                         <table className="w-full text-left">
