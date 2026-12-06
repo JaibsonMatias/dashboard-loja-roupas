@@ -35,6 +35,20 @@ async function simularApiSemDados(page: import("@playwright/test").Page) {
   });
 }
 
+async function responderPreflight(route: import("@playwright/test").Route): Promise<boolean> {
+  if (route.request().method() !== "OPTIONS") return false;
+
+  await route.fulfill({
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    },
+  });
+  return true;
+}
+
 test.describe("componentes de autenticação e navegação", () => {
   test("AuthGate redireciona para login quando não existe sessão", async ({ page }) => {
     await page.goto("/produtos");
@@ -117,6 +131,8 @@ test("consulta a trilha de auditoria pela interface administrativa", async ({ pa
   await autenticar(page);
   await simularApiSemDados(page);
   await page.route("http://localhost:8080/auditoria**", async (route) => {
+
+    if (await responderPreflight(route)) return;
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -183,6 +199,9 @@ test.describe("tela administrativa de auditoria", () => {
     const paginasConsultadas: string[] = [];
 
     await page.route("http://localhost:8080/auditoria**", async (route) => {
+
+
+      if (await responderPreflight(route)) return;
       const url = new URL(route.request().url());
       const numero = url.searchParams.get("page") ?? "0";
       paginasConsultadas.push(url.search);
@@ -214,6 +233,8 @@ test.describe("tela administrativa de auditoria", () => {
   test("informa quando não existem operações registradas", async ({ page }) => {
     await prepararAcesso(page);
     await page.route("http://localhost:8080/auditoria**", async (route) => {
+
+      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -232,6 +253,9 @@ test.describe("tela administrativa de auditoria", () => {
     let tentativas = 0;
 
     await page.route("http://localhost:8080/auditoria**", async (route) => {
+
+
+      if (await responderPreflight(route)) return;
       tentativas += 1;
       if (tentativas === 1) {
         await route.fulfill({

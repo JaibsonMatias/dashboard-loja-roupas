@@ -117,7 +117,7 @@ e2e/          testes de ponta a ponta com Playwright
 
 ## Roadmap
 
-- ampliar a cobertura automatizada de componentes e fluxos críticos;
+- ampliar a cobertura automatizada de componentes e fluxos críticos, incluindo testes de componentes isolados;
 - documentar screenshots e ambiente de demonstração;
 - melhorar estados de carregamento e mensagens de erro;
 - adicionar perfis de acesso além do administrador.
