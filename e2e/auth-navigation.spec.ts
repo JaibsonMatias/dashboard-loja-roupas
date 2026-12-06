@@ -130,7 +130,7 @@ test("consulta a trilha de auditoria pela interface administrativa", async ({ pa
   await autenticar(page);
   await simularApiSemDados(page);
   await page.route("http://localhost:8080/auditoria**", async (route) => {
-    if (await responderPreflight(route)) return;
+      if (await responderPreflight(route)) return;
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -172,7 +172,7 @@ test.describe("tela de auditoria", () => {
   test("exibe estado vazio quando a API não possui registros", async ({ page }) => {
     await prepararAcesso(page);
     await page.route("http://localhost:8080/auditoria**", async (route) => {
-    if (await responderPreflight(route)) return;
+      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -197,7 +197,7 @@ test.describe("tela de auditoria", () => {
     await prepararAcesso(page);
     const paginasSolicitadas: string[] = [];
     await page.route("http://localhost:8080/auditoria**", async (route) => {
-    if (await responderPreflight(route)) return;
+      if (await responderPreflight(route)) return;
       const url = new URL(route.request().url());
       const numero = url.searchParams.get("page") ?? "0";
       paginasSolicitadas.push(numero);
@@ -241,7 +241,7 @@ test.describe("tela de auditoria", () => {
     await prepararAcesso(page);
     let tentativas = 0;
     await page.route("http://localhost:8080/auditoria**", async (route) => {
-    if (await responderPreflight(route)) return;
+      if (await responderPreflight(route)) return;
       tentativas += 1;
       if (tentativas === 1) {
         await route.fulfill({
