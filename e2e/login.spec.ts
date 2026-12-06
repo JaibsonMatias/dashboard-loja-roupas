@@ -80,6 +80,6 @@ test.describe("autenticação", () => {
     await expect(usuario).toBeFocused();
     await expect(usuario).toHaveJSProperty("validity.valid", false);
     await expect(senha).toHaveJSProperty("validity.valid", false);
-    await expect(page).toHaveURL(/\\/login$/);
+    await expect(page).toHaveURL(/\/login$/);
   });
 });
