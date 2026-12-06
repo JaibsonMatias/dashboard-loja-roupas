@@ -122,6 +122,7 @@ test.describe("produtos", () => {
     });
 
     await page.goto("/produtos");
+    await expect(page.getByText("Produto 1", { exact: true })).toBeVisible();
     await page.locator("select").last().selectOption("5");
 
     const linhas = page.locator("tbody tr");
