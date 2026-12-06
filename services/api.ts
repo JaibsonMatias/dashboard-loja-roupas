@@ -303,6 +303,26 @@ export async function cadastrarProduto(
 
     return resposta.json();
 }
+export async function listarVendasPaginadas(
+    pagina = 0,
+    tamanho = 10
+): Promise<Pagina<Venda>> {
+    const parametros = new URLSearchParams({
+        pagina: String(pagina),
+        tamanho: String(tamanho),
+    });
+    const resposta = await apiFetch(
+        `${API_URL}/vendas/pagina?${parametros.toString()}`,
+        { cache: "no-store" }
+    );
+
+    if (!resposta.ok) {
+        throw new Error(`Erro ao consultar histórico de vendas: ${resposta.status}`);
+    }
+
+    return resposta.json();
+}
+
 export async function listarVendas(): Promise<Venda[]> {
     const resposta = await apiFetch(`${API_URL}/vendas`, {
         cache: "no-store",
