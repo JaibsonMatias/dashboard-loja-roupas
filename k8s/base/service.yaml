@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: loja-roupas-dashboard
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: loja-roupas-dashboard
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
