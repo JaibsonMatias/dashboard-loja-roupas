@@ -43,7 +43,6 @@ export default function VendasPage() {
 
             setProdutos(produtosDisponiveis);
 
-            // Verifica se veio um produto selecionado pela página de Produtos
             const parametros = new URLSearchParams(window.location.search);
             const produtoIdUrl = Number(parametros.get("produtoId"));
 
@@ -62,7 +61,11 @@ export default function VendasPage() {
     }, []);
 
     useEffect(() => {
-        void carregarDados();
+        const agendamento = window.setTimeout(() => {
+            void carregarDados();
+        }, 0);
+
+        return () => window.clearTimeout(agendamento);
     }, [carregarDados]);
 
     const adicionarProduto = () => {
@@ -255,7 +258,7 @@ export default function VendasPage() {
                         <select
                             value={produtoId}
                             onChange={e => setProdutoId(e.target.value)}
-                            className="rounded-lg border border-gray-300 p-3 md:col-span-2 text-gray-500"
+                            className="rounded-lg border border-gray-300 p-3 text-gray-500 md:col-span-2"
                         >
                             <option value="">Selecione um produto</option>
 
@@ -347,11 +350,11 @@ export default function VendasPage() {
                                                 R$ {(produto.preco * item.quantidade).toFixed(2)}
                                             </td>
 
-                                            <td className="p-3 text-gray-500">
+                                            <td className="p-3">
                                                 <button
                                                     type="button"
                                                     onClick={() => removerProduto(item.produtoId)}
-                                                    className="font-medium text-red-600 hover:text-red-800"
+                                                    className="rounded-lg bg-red-100 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-200"
                                                 >
                                                     Remover
                                                 </button>
@@ -367,25 +370,19 @@ export default function VendasPage() {
                         </div>
                     )}
 
-                    <div className="mt-6 flex flex-col items-end">
-
-                        <p className="text-sm text-gray-500">
-                            Total da venda
-                        </p>
-
-                        <p className="text-3xl font-bold text-gray-800">
-                            R$ {totalVenda.toFixed(2)}
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t pt-5">
+                        <p className="text-xl font-bold text-gray-800">
+                            Total: R$ {totalVenda.toFixed(2)}
                         </p>
 
                         <button
                             type="button"
                             onClick={finalizarVenda}
                             disabled={salvando || itens.length === 0 || !clienteId}
-                            className="mt-5 rounded-lg bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="rounded-lg bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {salvando ? "Finalizando..." : "Finalizar venda"}
                         </button>
-
                     </div>
 
                 </div>
