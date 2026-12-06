@@ -9,10 +9,15 @@ permissions:
   contents: read
   issues: write
 
+concurrency:
+  group: monitoring-dashboard-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   healthcheck:
     name: Check production availability
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check configured production URL
         env:
@@ -23,13 +28,11 @@ jobs:
             echo "PRODUCTION_URL ainda não foi configurada; monitoramento aguardando deploy."
             exit 0
           }
-          response=$(curl --silent --show-error --location --max-time 20 --retry 2 --write-out '\n%{http_code}' "$PRODUCTION_URL")
-          code=$(printf '%s\n' "$response" | tail -n1)
-          body=$(printf '%s\n' "$response" | sed '$d' | tail -c 500)
-          if [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
+          code=$(curl --silent --show-error --location --max-time 20 --retry 2 --output /dev/null --write-out '%{http_code}' "$PRODUCTION_URL" || true)
+          if ! [[ "$code" =~ ^[0-9]{3}$ ]] || [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
             title='[monitoring] Dashboard indisponível em produção'
             gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q . || \
-              gh issue create --title "$title" --body "Health check falhou em $(date -u +%FT%TZ). HTTP: $code. Resposta: $body"
+              gh issue create --title "$title" --body "Health check falhou em $(date -u +%FT%TZ). HTTP: ${code:-sem resposta}. O corpo da resposta não foi armazenado."
             exit 1
           fi
           echo "Dashboard saudável: HTTP $code"
