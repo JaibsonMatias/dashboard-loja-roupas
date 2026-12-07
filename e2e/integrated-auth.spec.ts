@@ -192,6 +192,18 @@ test("cancela venda real, restaura estoque e consolida movimentações e relató
 
   const apiUrl = "http://127.0.0.1:8080";
   const headers = { Authorization: `Bearer ${token}` };
+  const cpfBase = String(Date.now()).slice(-9).padStart(9, "0");
+  const calcularDigitoCpf = (valor: string, pesoInicial: number) => {
+    const soma = [...valor].reduce(
+      (total, digito, indice) => total + Number(digito) * (pesoInicial - indice),
+      0,
+    );
+    const resto = (soma * 10) % 11;
+    return resto === 10 ? 0 : resto;
+  };
+  const primeiroDigitoCpf = calcularDigitoCpf(cpfBase, 10);
+  const cpf = cpfBase + primeiroDigitoCpf
+    + calcularDigitoCpf(cpfBase + primeiroDigitoCpf, 11);
   const inicio = new Date(Date.now() - 60_000).toISOString().slice(0, 19);
   const fim = new Date(Date.now() + 5 * 60_000).toISOString().slice(0, 19);
 
@@ -201,7 +213,7 @@ test("cancela venda real, restaura estoque e consolida movimentações e relató
       nome: "Cliente E2E Cancelamento",
       telefone: "11987654321",
       email: `e2e-cancelamento-${Date.now()}@example.com`,
-      cpf: "52998224725",
+      cpf,
       endereco: "Rua de Testes, 100",
     },
   });
