@@ -1,0 +1,177 @@
+name: Integrated backend and frontend smoke tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "15 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integrated-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integrated-smoke:
+    name: PostgreSQL + Spring Boot + Next.js
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: sistema_loja_roupas
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sistema_loja_roupas"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout frontend
+        uses: actions/checkout@v7
+
+      - name: Checkout backend source
+        run: git clone --depth 1 https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend.git backend
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Verify backend against isolated PostgreSQL
+        working-directory: backend
+        run: mvn -B verify
+        env:
+          DB_URL: jdbc:postgresql://127.0.0.1:5432/sistema_loja_roupas
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          APP_ADMIN_USERNAME: ci-admin
+          APP_ADMIN_PASSWORD_HASH: "{noop}ci-password"
+          APP_JWT_SECRET: ci-only-signing-secret-with-at-least-32-bytes
+          APP_JWT_EXPIRATION_MS: "3600000"
+          JPA_DDL_AUTO: validate
+          JPA_SHOW_SQL: "false"
+          SENTRY_DSN: ""
+
+      - name: Start backend for live API smoke tests
+        run: |
+          JAR_PATH="$(find backend/target -maxdepth 1 -type f -name '*.jar' ! -name '*.original' | head -n 1)"
+          test -n "$JAR_PATH"
+          nohup java -jar "$JAR_PATH" > /tmp/loja-backend.log 2>&1 &
+          echo $! > /tmp/loja-backend.pid
+        env:
+          DB_URL: jdbc:postgresql://127.0.0.1:5432/sistema_loja_roupas
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          APP_ADMIN_USERNAME: ci-admin
+          APP_ADMIN_PASSWORD_HASH: "{noop}ci-password"
+          APP_JWT_SECRET: ci-only-signing-secret-with-at-least-32-bytes
+          APP_JWT_EXPIRATION_MS: "3600000"
+          JPA_DDL_AUTO: validate
+          JPA_SHOW_SQL: "false"
+          CORS_ALLOWED_ORIGINS: http://127.0.0.1:3000
+          SENTRY_DSN: ""
+
+      - name: Wait for backend and validate authentication contract
+        shell: bash
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --silent --show-error --max-time 5 --fail http://127.0.0.1:8080/actuator/health > /tmp/health.json; then
+              break
+            fi
+            sleep 5
+          done
+          if [[ ! -s /tmp/health.json ]]; then
+            echo "Health endpoint did not become ready."
+            tail -n 200 /tmp/loja-backend.log || true
+            exit 1
+          fi
+          python -c "import json; assert json.load(open('/tmp/health.json'))['status'] == 'UP'"
+
+          unauthenticated_status=$(curl --silent --show-error --max-time 15 --output /tmp/metrics-unauthenticated.json --write-out '%{http_code}' http://127.0.0.1:8080/actuator/metrics)
+          # The backend currently returns 403 for unauthenticated protected routes (covered by ApiIntegrationTest).
+          if [[ "$unauthenticated_status" != "403" ]]; then
+            echo "Expected HTTP 403 without token, received HTTP $unauthenticated_status."
+            cat /tmp/metrics-unauthenticated.json || true
+            exit 1
+          fi
+
+          login_status=$(curl --silent --show-error --max-time 20 --output /tmp/login-response.json --write-out '%{http_code}'             -H 'Content-Type: application/json'             -d '{"username":"ci-admin","password":"ci-password"}'             http://127.0.0.1:8080/auth/login)
+          if [[ "$login_status" != "200" ]]; then
+            echo "Login returned HTTP $login_status."
+            cat /tmp/login-response.json || true
+            tail -n 200 /tmp/loja-backend.log || true
+            exit 1
+          fi
+
+          token=$(python -c "import json; print(json.load(open('/tmp/login-response.json'))['token'])")
+          test -n "$token"
+          echo "::add-mask::$token"
+          echo "API_SMOKE_TOKEN=$token" >> "$GITHUB_ENV"
+
+          metrics_status=$(curl --silent --show-error --max-time 20 --output /tmp/metrics.json --write-out '%{http_code}'             -H "Authorization: Bearer $token"             http://127.0.0.1:8080/actuator/metrics)
+          if [[ "$metrics_status" != "200" ]]; then
+            echo "Authenticated metrics returned HTTP $metrics_status."
+            cat /tmp/metrics.json || true
+            tail -n 200 /tmp/loja-backend.log || true
+            exit 1
+          fi
+          python -c "import json; assert 'names' in json.load(open('/tmp/metrics.json'))"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run frontend checks with live backend URL
+        run: npm run verify:local
+        env:
+          CI: "true"
+          NEXT_PUBLIC_API_URL: http://localhost:8080
+
+      - name: Show backend diagnostics on failure
+        if: failure()
+        run: |
+          echo "Backend process status:"
+          if [[ -f /tmp/loja-backend.pid ]]; then
+            ps -p "$(cat /tmp/loja-backend.pid)" -o pid=,stat=,cmd= || true
+          fi
+          echo "Backend log (last 200 lines):"
+          if [[ -f /tmp/loja-backend.log ]]; then
+            tail -n 200 /tmp/loja-backend.log
+          else
+            echo "Backend log file was not created."
+          fi
+
+      - name: Upload integrated test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integrated-test-evidence
+          path: |
+            backend/target/site/jacoco/
+            playwright-report/
+            test-results/
+            /tmp/loja-backend.log
+          if-no-files-found: warn
+          retention-days: 14
