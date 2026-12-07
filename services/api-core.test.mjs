@@ -84,3 +84,43 @@ test("propaga falhas de rede do fetch", async () => {
 
     await assert.rejects(apiFetch("/produtos"), erro);
 });
+
+import { lerMensagemErro } from "./api-core.mjs";
+
+test("extrai mensagem do contrato estruturado de erro da API", async () => {
+    const resposta = new Response(JSON.stringify({
+        timestamp: "2026-12-07T12:00:00Z",
+        status: 409,
+        error: "Conflict",
+        message: "Código de barras já cadastrado.",
+        path: "/produtos",
+        validationErrors: {},
+    }), { status: 409, headers: { "Content-Type": "application/json" } });
+
+    assert.equal(await lerMensagemErro(resposta, "Falha"), "Código de barras já cadastrado.");
+});
+
+test("combina erros de validação quando não há mensagem principal", async () => {
+    const resposta = new Response(JSON.stringify({
+        validationErrors: { nome: "não pode ficar vazio", preco: "deve ser positivo" },
+    }), { status: 400, headers: { "Content-Type": "application/json" } });
+
+    assert.equal(
+        await lerMensagemErro(resposta, "Falha"),
+        "nome: não pode ficar vazio preco: deve ser positivo"
+    );
+});
+
+test("usa texto simples legado e preserva fallback para HTML ou corpo desconhecido", async () => {
+    const legado = new Response("Produto não encontrado.", {
+        status: 404,
+        headers: { "Content-Type": "text/plain" },
+    });
+    const html = new Response("<html>erro</html>", {
+        status: 500,
+        headers: { "Content-Type": "text/html" },
+    });
+
+    assert.equal(await lerMensagemErro(legado, "Falha"), "Produto não encontrado.");
+    assert.equal(await lerMensagemErro(html, "Falha segura"), "Falha segura");
+});
