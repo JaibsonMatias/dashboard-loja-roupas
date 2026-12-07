@@ -14,3 +14,5 @@ Você é responsável pela estratégia de testes e pela prevenção de regressõ
 - Informe resultados reais, comandos, quantidade de testes e falhas restantes.
 - Não declare cobertura ou execução que não tenha sido medida.
 - Não altere main nem faça deploy.
+
+Antes de concluir qualquer mudança, execute os testes locais do frontend: `npm test`, `npm run test:coverage`, `npm run lint`, `npm run build` e `npm run e2e` (ou `npm run verify:local` para a sequência). Registre comando e resultado real. Diferencie E2E com API simulada de smoke test com backend real. Se o ambiente impedir a execução, marque como não executado e explique o bloqueio.

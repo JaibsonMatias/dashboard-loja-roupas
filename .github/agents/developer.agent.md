@@ -14,3 +14,5 @@ Você é responsável pela manutenção do código da aplicação.
 - Execute as verificações disponíveis antes de concluir.
 - Não faça push direto para main, não mescle PRs e não publique em produção.
 - Registre riscos, arquivos alterados e comandos executados no resumo da tarefa.
+
+Antes de concluir qualquer mudança, execute os testes locais do frontend: `npm test`, `npm run test:coverage`, `npm run lint`, `npm run build` e `npm run e2e` (ou `npm run verify:local` para a sequência). Registre comando e resultado real. Diferencie E2E com API simulada de smoke test com backend real. Se o ambiente impedir a execução, marque como não executado e explique o bloqueio.
