@@ -1,6 +1,6 @@
 # Agentes de engenharia
 
-Este repositório utiliza nove perfis especializados do GitHub Copilot, definidos em `.github/agents/`. São instruções para sessões de agente; não são processos autônomos em segundo plano nem executam ações sem uma sessão, ferramentas e permissões disponíveis.
+Este repositório utiliza dez perfis especializados do GitHub Copilot, definidos em `.github/agents/`. São instruções para sessões de agente; não são processos autônomos em segundo plano nem executam ações sem uma sessão, ferramentas e permissões disponíveis.
 
 | Perfil | Responsabilidade |
 | --- | --- |
@@ -13,6 +13,7 @@ Este repositório utiliza nove perfis especializados do GitHub Copilot, definido
 | Containers e Plataformas | Docker, Kubernetes e OpenShift |
 | CI/CD e Entrega | GitHub Actions, Jenkins, builds e gates de entrega |
 | Observabilidade e SRE | Prometheus, Grafana, Datadog, métricas, logs e alertas |
+| Correção de Erros e Recuperação | Reproduzir bugs, corrigir causas raiz, tratar falhas e prevenir regressões |
 
 ## Fluxo de trabalho
 
@@ -24,7 +25,7 @@ Este repositório utiliza nove perfis especializados do GitHub Copilot, definido
 6. CI/CD e Entrega verifica pipelines, artefatos e gates.
 7. Observabilidade define sinais, alertas e runbooks compatíveis com os serviços existentes.
 8. DevOps coordena dependências, rollback e prontidão operacional.
-9. GitHub e Versionamento organiza branch, commits e Pull Request para revisão humana.
+9. Correção de Erros e Recuperação reproduz falhas, corrige causas raiz e adiciona testes de regressão.\n10. GitHub e Versionamento organiza branch, commits e Pull Request para revisão humana.
 
 ## Regras de segurança e colaboração
 
