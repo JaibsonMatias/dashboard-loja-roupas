@@ -516,12 +516,20 @@ test.describe("histórico e detalhes de vendas", () => {
       await route.fallback();
     });
 
-    await page.route("http://localhost:8080/vendas", async (route) => {
+    await page.route("http://localhost:8080/vendas/pagina**", async (route) => {
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
         contentType: "application/json",
-        body: JSON.stringify([venda]),
+        body: JSON.stringify({
+          content: [venda],
+          number: 0,
+          size: 10,
+          totalElements: 1,
+          totalPages: 1,
+          first: true,
+          last: true,
+        }),
       });
     });
     await page.route("http://localhost:8080/vendas/42", async (route) => {
@@ -569,12 +577,20 @@ test.describe("histórico e detalhes de vendas", () => {
       if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
       await route.fallback();
     });
-    await page.route("http://localhost:8080/vendas", async (route) => {
+    await page.route("http://localhost:8080/vendas/pagina**", async (route) => {
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
         contentType: "application/json",
-        body: JSON.stringify([]),
+        body: JSON.stringify({
+          content: [],
+          number: 0,
+          size: 10,
+          totalElements: 0,
+          totalPages: 0,
+          first: true,
+          last: true,
+        }),
       });
     });
 
