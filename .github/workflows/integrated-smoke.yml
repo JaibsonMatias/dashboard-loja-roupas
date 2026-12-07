@@ -40,8 +40,16 @@ jobs:
       - name: Checkout frontend
         uses: actions/checkout@v7
 
-      - name: Checkout backend source
-        run: git clone --depth 1 https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend.git backend
+      - name: Checkout backend source at a pinned revision
+        env:
+          BACKEND_REF: 4cdd176170985fd30f25fe0401ca55197216c2c9
+        run: |
+          git init backend
+          git -C backend remote add origin https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend.git
+          git -C backend fetch --depth 1 origin "$BACKEND_REF"
+          git -C backend checkout --detach FETCH_HEAD
+          test "$(git -C backend rev-parse HEAD)" = "$BACKEND_REF"
+          echo "Integrated backend revision: $(git -C backend rev-parse HEAD)"
 
       - name: Set up Java
         uses: actions/setup-java@v6
