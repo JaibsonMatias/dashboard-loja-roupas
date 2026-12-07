@@ -33,6 +33,15 @@ export async function realizarLogin({
     }
 
     const dados = await resposta.json();
+    if (
+        !dados ||
+        typeof dados !== "object" ||
+        typeof dados.token !== "string" ||
+        dados.token.trim().length === 0
+    ) {
+        throw new Error("A API retornou uma resposta de autenticação inválida.");
+    }
+
     storage.setItem(tokenKey, dados.token);
     return dados;
 }
