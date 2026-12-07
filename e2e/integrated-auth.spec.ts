@@ -84,7 +84,7 @@ test("carrega fornecedores pela API real após autenticação no navegador", asy
   await page.getByLabel("Usuário").fill(username!);
   await page.getByLabel("Senha").fill(password!);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\\/$/);
+  await expect(page).toHaveURL(/\/$/);
 
   const fornecedoresResponsePromise = page.waitForResponse((response) => {
     const url = new URL(response.url());
