@@ -164,4 +164,3 @@ test("carrega os alertas de estoque pela API real após autenticação", async (
   expect(alertasResponse.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "Alertas de Estoque" })).toBeVisible();
 });
-
