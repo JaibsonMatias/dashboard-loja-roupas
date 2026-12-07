@@ -41,8 +41,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Checkout backend source
-        run: |
-          git clone --depth 1 https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend.git backend
+        run: git clone --depth 1 https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend.git backend
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -96,29 +95,45 @@ jobs:
         shell: bash
         run: |
           for attempt in $(seq 1 60); do
-            if curl --silent --fail http://127.0.0.1:8080/actuator/health > /tmp/health.json; then
+            if curl --silent --show-error --max-time 5 --fail http://127.0.0.1:8080/actuator/health > /tmp/health.json; then
               break
             fi
             sleep 5
           done
-          test -s /tmp/health.json
+          if [[ ! -s /tmp/health.json ]]; then
+            echo "Health endpoint did not become ready."
+            tail -n 200 /tmp/loja-backend.log || true
+            exit 1
+          fi
           python -c "import json; assert json.load(open('/tmp/health.json'))['status'] == 'UP'"
 
-          unauthenticated_status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/actuator/metrics)
-          test "$unauthenticated_status" = "401"
+          unauthenticated_status=$(curl --silent --show-error --max-time 15 --output /tmp/metrics-unauthenticated.json --write-out '%{http_code}' http://127.0.0.1:8080/actuator/metrics)
+          if [[ "$unauthenticated_status" != "401" ]]; then
+            echo "Expected HTTP 401 without token, received HTTP $unauthenticated_status."
+            cat /tmp/metrics-unauthenticated.json || true
+            exit 1
+          fi
 
-          curl --silent --show-error --fail \
-            -H 'Content-Type: application/json' \
-            -d '{"username":"ci-admin","password":"ci-password"}' \
-            http://127.0.0.1:8080/auth/login > /tmp/login-response.json
+          login_status=$(curl --silent --show-error --max-time 20 --output /tmp/login-response.json --write-out '%{http_code}'             -H 'Content-Type: application/json'             -d '{"username":"ci-admin","password":"ci-password"}'             http://127.0.0.1:8080/auth/login)
+          if [[ "$login_status" != "200" ]]; then
+            echo "Login returned HTTP $login_status."
+            cat /tmp/login-response.json || true
+            tail -n 200 /tmp/loja-backend.log || true
+            exit 1
+          fi
 
           token=$(python -c "import json; print(json.load(open('/tmp/login-response.json'))['token'])")
           test -n "$token"
+          echo "::add-mask::$token"
           echo "API_SMOKE_TOKEN=$token" >> "$GITHUB_ENV"
 
-          curl --silent --show-error --fail \
-            -H "Authorization: Bearer $token" \
-            http://127.0.0.1:8080/actuator/metrics > /tmp/metrics.json
+          metrics_status=$(curl --silent --show-error --max-time 20 --output /tmp/metrics.json --write-out '%{http_code}'             -H "Authorization: Bearer $token"             http://127.0.0.1:8080/actuator/metrics)
+          if [[ "$metrics_status" != "200" ]]; then
+            echo "Authenticated metrics returned HTTP $metrics_status."
+            cat /tmp/metrics.json || true
+            tail -n 200 /tmp/loja-backend.log || true
+            exit 1
+          fi
           python -c "import json; assert 'names' in json.load(open('/tmp/metrics.json'))"
 
       - name: Install frontend dependencies
