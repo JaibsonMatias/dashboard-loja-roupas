@@ -124,3 +124,28 @@ test("usa texto simples legado e preserva fallback para HTML ou corpo desconheci
     assert.equal(await lerMensagemErro(legado, "Falha"), "Produto não encontrado.");
     assert.equal(await lerMensagemErro(html, "Falha segura"), "Falha segura");
 });
+
+test("não encerra a sessão quando a API responde HTTP 403", async () => {
+    let callbackExecutado = false;
+    const respostaEsperada = new Response(JSON.stringify({
+        status: 403,
+        error: "Forbidden",
+        message: "Você não tem permissão para consultar este recurso.",
+    }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+    });
+    const apiFetch = criarApiFetch({
+        fetchImpl: async () => respostaEsperada,
+        getToken: () => "jwt-valido",
+        onUnauthorized: () => {
+            callbackExecutado = true;
+        },
+    });
+
+    const resposta = await apiFetch("/auditoria");
+
+    assert.equal(resposta, respostaEsperada);
+    assert.equal(resposta.status, 403);
+    assert.equal(callbackExecutado, false);
+});
