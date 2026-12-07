@@ -1,6 +1,6 @@
 # Agentes de engenharia
 
-Este repositório utiliza dez perfis especializados do GitHub Copilot, definidos em `.github/agents/`. São instruções para sessões de agente; não são processos autônomos em segundo plano nem executam ações sem uma sessão, ferramentas e permissões disponíveis.
+Este repositório utiliza doze perfis especializados do GitHub Copilot, definidos em `.github/agents/`. São instruções para sessões de agente; não são processos autônomos em segundo plano nem executam ações sem uma sessão, ferramentas e permissões disponíveis.
 
 | Perfil | Responsabilidade |
 | --- | --- |
@@ -12,8 +12,10 @@ Este repositório utiliza dez perfis especializados do GitHub Copilot, definidos
 | Infraestrutura como Código | Terraform, Ansible e CloudFormation |
 | Containers e Plataformas | Docker, Kubernetes e OpenShift |
 | CI/CD e Entrega | GitHub Actions, Jenkins, builds e gates de entrega |
-| Observabilidade e SRE | Prometheus, Grafana, Datadog, métricas, logs e alertas |
+| Observabilidade e SRE | Prometheus, Grafana, Datadog, logs, traces, alertas e confiabilidade |
 | Correção de Erros e Recuperação | Reproduzir bugs, corrigir causas raiz, tratar falhas e prevenir regressões |
+| Engenharia de Métricas | Instrumentação e validação de métricas técnicas e de negócio |
+| Engenharia de Erros | Diagnóstico, contratos de erro, resiliência e recuperação segura |
 
 ## Fluxo de trabalho
 
