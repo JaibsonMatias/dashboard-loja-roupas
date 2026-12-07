@@ -12,3 +12,41 @@ export function criarApiFetch({ fetchImpl, getToken, onUnauthorized }) {
         return resposta;
     };
 }
+
+export async function lerMensagemErro(resposta, fallback) {
+    try {
+        const payload = await resposta.clone().json();
+
+        if (typeof payload?.message === "string" && payload.message.trim()) {
+            return payload.message.trim();
+        }
+
+        if (
+            payload?.validationErrors &&
+            typeof payload.validationErrors === "object" &&
+            !Array.isArray(payload.validationErrors)
+        ) {
+            const mensagens = Object.entries(payload.validationErrors)
+                .filter(([, mensagem]) => typeof mensagem === "string" && mensagem.trim())
+                .map(([campo, mensagem]) => `${campo}: ${mensagem.trim()}`);
+
+            if (mensagens.length > 0) {
+                return mensagens.join(" ");
+            }
+        }
+    } catch {
+        // Respostas sem JSON seguem para o fallback seguro.
+    }
+
+    const contentType = resposta.headers.get("content-type") || "";
+    if (contentType.includes("text/plain")) {
+        try {
+            const mensagem = (await resposta.text()).trim();
+            if (mensagem) return mensagem;
+        } catch {
+            // Mantém a mensagem padrão quando o corpo não puder ser lido.
+        }
+    }
+
+    return fallback;
+}
