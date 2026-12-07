@@ -189,9 +189,7 @@ export async function buscarRelatorioGerencial(
     );
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao consultar relatório: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao consultar relatório: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -213,9 +211,7 @@ export async function buscarFaturamentoDiario(
     );
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao consultar faturamento diário: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao consultar faturamento diário: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -226,9 +222,7 @@ export async function listarClientes(): Promise<Cliente[]> {
     });
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao listar clientes: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao listar clientes: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -257,7 +251,7 @@ export async function listarProdutos(): Promise<Produto[]> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao listar produtos: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao listar produtos: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -269,7 +263,7 @@ export async function buscarProduto(id: number): Promise<Produto> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao buscar produto: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao buscar produto: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -287,7 +281,7 @@ export async function cadastrarProduto(
     });
 
     if (resposta.status === 409) {
-        throw new Error("Já existe um produto cadastrado com esse código de barras.");
+        throw new Error(await lerMensagemErro(resposta, "Já existe um produto cadastrado com esse código de barras."));
     }
 
     if (!resposta.ok) {
@@ -310,7 +304,7 @@ export async function listarVendasPaginadas(
     );
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao consultar histórico de vendas: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao consultar histórico de vendas: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -322,9 +316,7 @@ export async function listarVendas(): Promise<Venda[]> {
     });
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao listar vendas: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao listar vendas: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -335,9 +327,7 @@ export async function buscarVenda(id: number): Promise<Venda> {
     });
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao buscar venda: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao buscar venda: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -349,9 +339,7 @@ export async function buscarItensVenda(id: number): Promise<ItemVenda[]> {
     });
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao buscar os itens da venda: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao buscar os itens da venda: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -403,7 +391,7 @@ export async function atualizarProduto(
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao atualizar produto: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao atualizar produto: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -448,7 +436,7 @@ export async function listarCategorias(): Promise<Categoria[]> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao listar categorias: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao listar categorias: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -465,7 +453,7 @@ export async function cadastrarCategoria(
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao cadastrar categoria: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao cadastrar categoria: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -477,7 +465,7 @@ export async function listarMarcas(): Promise<Marca[]> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao listar marcas: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao listar marcas: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -494,7 +482,7 @@ export async function cadastrarMarca(
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao cadastrar marca: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao cadastrar marca: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -542,9 +530,7 @@ export async function buscarRelatorioMovimentacaoEstoque(
     );
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao consultar relatório de estoque: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao consultar relatório de estoque: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -565,9 +551,7 @@ export async function buscarMovimentacoesDiarias(
     );
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao consultar movimentações diárias: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao consultar movimentações diárias: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -588,9 +572,7 @@ export async function buscarMovimentacoesMensais(
     );
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao consultar movimentações mensais: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao consultar movimentações mensais: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -642,9 +624,7 @@ export async function buscarProdutosEstoqueBaixo(): Promise<ProdutoEstoqueBaixo[
     );
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao consultar produtos com estoque baixo: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao consultar produtos com estoque baixo: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -657,9 +637,7 @@ export async function buscarRelatorioEstoque(): Promise<RelatorioEstoque> {
     );
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao consultar relatório de estoque: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao consultar relatório de estoque: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -674,9 +652,7 @@ export async function buscarMovimentacoesRecentes(
     );
 
     if (!resposta.ok) {
-        throw new Error(
-            `Erro ao consultar movimentações recentes: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao consultar movimentações recentes: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -688,7 +664,7 @@ export async function listarFornecedores(): Promise<Fornecedor[]> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao listar fornecedores: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao listar fornecedores: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -700,7 +676,7 @@ export async function listarFornecedoresAtivos(): Promise<Fornecedor[]> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao listar fornecedores ativos: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao listar fornecedores ativos: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -712,7 +688,7 @@ export async function buscarFornecedorPorId(id: number): Promise<Fornecedor> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao buscar fornecedor: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao buscar fornecedor: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -725,7 +701,7 @@ export async function buscarFornecedoresPorNome(nome: string): Promise<Fornecedo
     );
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao buscar fornecedores: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao buscar fornecedores: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -741,7 +717,7 @@ export async function cadastrarFornecedor(fornecedor: Omit<Fornecedor, "id" | "a
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao cadastrar fornecedor: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao cadastrar fornecedor: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -760,7 +736,7 @@ export async function atualizarFornecedor(
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao atualizar fornecedor: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao atualizar fornecedor: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -772,7 +748,7 @@ export async function inativarFornecedor(id: number): Promise<Fornecedor> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao inativar fornecedor: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao inativar fornecedor: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -784,7 +760,7 @@ export async function reativarFornecedor(id: number): Promise<Fornecedor> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao reativar fornecedor: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao reativar fornecedor: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -796,7 +772,7 @@ export async function excluirFornecedor(id: number): Promise<void> {
     });
 
     if (!resposta.ok) {
-        throw new Error(`Erro ao excluir fornecedor: ${resposta.status}`);
+        throw new Error(await lerMensagemErro(resposta, `Erro ao excluir fornecedor: ${resposta.status}`));
     }
 }
 
@@ -837,11 +813,7 @@ export async function listarAuditoria(
     );
 
     if (!resposta.ok) {
-        throw new Error(
-            resposta.status === 403
-                ? "Você não tem permissão para consultar a auditoria."
-                : `Erro ao consultar auditoria: ${resposta.status}`
-        );
+        throw new Error(resposta.status === 403 ? "Você não tem permissão para consultar a auditoria." : await lerMensagemErro(resposta, `Erro ao consultar auditoria: ${resposta.status}`));
     }
 
     return resposta.json();

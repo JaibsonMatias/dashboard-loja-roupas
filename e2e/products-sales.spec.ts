@@ -732,7 +732,7 @@ test.describe("cadastro de produtos", () => {
       if (await responderPreflight(route)) return;
       if (route.request().method() === "POST") {
         requisicoesPost += 1;
-        await route.fulfill({ status: 409, headers: corsHeaders, contentType: "application/json", body: JSON.stringify({ message: "Conflito" }) });
+        await route.fulfill({ status: 409, headers: corsHeaders, contentType: "application/json", body: JSON.stringify({ message: "Já existe um produto cadastrado com esse código de barras." }) });
         return;
       }
       await route.fulfill({ status: 200, headers: corsHeaders, contentType: "application/json", body: JSON.stringify([]) });
