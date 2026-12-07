@@ -133,6 +133,20 @@ jobs:
           CI: "true"
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8080
 
+      - name: Show backend diagnostics on failure
+        if: failure()
+        run: |
+          echo "Backend process status:"
+          if [[ -f /tmp/loja-backend.pid ]]; then
+            ps -p "$(cat /tmp/loja-backend.pid)" -o pid=,stat=,cmd= || true
+          fi
+          echo "Backend log (last 200 lines):"
+          if [[ -f /tmp/loja-backend.log ]]; then
+            tail -n 200 /tmp/loja-backend.log
+          else
+            echo "Backend log file was not created."
+          fi
+
       - name: Upload integrated test evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -145,4 +159,3 @@ jobs:
             /tmp/loja-backend.log
           if-no-files-found: warn
           retention-days: 14
-
