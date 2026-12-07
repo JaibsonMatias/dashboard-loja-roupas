@@ -813,7 +813,7 @@ export async function listarAuditoria(
     );
 
     if (!resposta.ok) {
-        throw new Error(await lerMensagemErro(resposta, resposta.status === 403 ? "Você não tem permissão para consultar a auditoria." : `Erro ao consultar auditoria: ${resposta.status}`));
+        throw new Error(resposta.status === 403 ? "Você não tem permissão para consultar a auditoria." : await lerMensagemErro(resposta, `Erro ao consultar auditoria: ${resposta.status}`));
     }
 
     return resposta.json();
