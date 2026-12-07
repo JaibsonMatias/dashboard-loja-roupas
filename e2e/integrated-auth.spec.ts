@@ -117,7 +117,7 @@ test("carrega o histórico de vendas pela API real após autenticação", async 
   await page.getByLabel("Usuário").fill(username!);
   await page.getByLabel("Senha").fill(password!);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\\/$/);
+  await expect(page).toHaveURL(/\/$/);
 
   const historicoResponsePromise = page.waitForResponse((response) => {
     const url = new URL(response.url());
@@ -150,7 +150,7 @@ test("carrega os alertas de estoque pela API real após autenticação", async (
   await page.getByLabel("Usuário").fill(username!);
   await page.getByLabel("Senha").fill(password!);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\\/$/);
+  await expect(page).toHaveURL(/\/$/);
 
   const alertasResponsePromise = page.waitForResponse((response) => {
     const url = new URL(response.url());
