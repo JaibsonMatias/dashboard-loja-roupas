@@ -28,7 +28,7 @@ export function adicionarItemAoCarrinho(itens, produtoId, quantidade, estoqueDis
 export function calcularTotalCarrinho(itens, produtos) {
     const precos = new Map(produtos.map((produto) => [produto.id, produto.preco]));
 
-    return itens.reduce((total, item) => {
+    const totalEmCentavos = itens.reduce((total, item) => {
         if (!Number.isInteger(item.quantidade) || item.quantidade <= 0) {
             throw new Error("O carrinho contém uma quantidade inválida.");
         }
@@ -41,11 +41,19 @@ export function calcularTotalCarrinho(itens, produtos) {
             throw new Error(`O preço do produto ${item.produtoId} é inválido.`);
         }
 
-        const novoTotal = total + preco * item.quantidade;
-        if (!Number.isFinite(novoTotal)) {
+        const precoEmCentavos = Math.round((preco + Number.EPSILON) * 100);
+        if (!Number.isSafeInteger(precoEmCentavos)) {
+            throw new Error("O total do carrinho excede o limite permitido.");
+        }
+
+        const subtotalEmCentavos = precoEmCentavos * item.quantidade;
+        const novoTotal = total + subtotalEmCentavos;
+        if (!Number.isSafeInteger(subtotalEmCentavos) || !Number.isSafeInteger(novoTotal)) {
             throw new Error("O total do carrinho excede o limite permitido.");
         }
 
         return novoTotal;
     }, 0);
+
+    return totalEmCentavos / 100;
 }
