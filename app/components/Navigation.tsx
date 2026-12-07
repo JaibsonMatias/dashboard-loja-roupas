@@ -32,9 +32,7 @@ export default function Navigation() {
                             ? pathname === "/"
                             : link.href === "/vendas"
                                 ? pathname === "/vendas"
-                                : link.href === "/fornecedores"
-                                    ? pathname.startsWith("/fornecedores")
-                                    : pathname === link.href;
+                                : pathname === link.href || pathname.startsWith(`${link.href}/`);
 
                     return (
                         <Link
