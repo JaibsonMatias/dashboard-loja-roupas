@@ -64,11 +64,11 @@ Os testes de serviços usam o runner nativo do Node.js. Os fluxos de interface s
 - pesquisa, filtros, cadastro, detalhes, edição, inativação, reativação e recuperação de erros na gestão de fornecedores;
 - alertas de estoque baixo, produtos sem estoque, estado vazio e recuperação após falha da API.
 
-Em um checkout limpo, instale a ferramenta e o navegador antes de executar os testes E2E (a versão abaixo é a mesma usada no CI):
+Em um checkout limpo, instale as dependências do projeto e o Chromium do Playwright:
 
 ```bash
-npm install --no-save --package-lock=false @playwright/test@1.56.1
-npx playwright install chromium
+npm ci
+npm run test:e2e:install
 ```
 
 Depois, execute os testes:
@@ -76,7 +76,7 @@ Depois, execute os testes:
 ```bash
 npm test
 npm run test:coverage
-npx playwright test
+npm run e2e
 ```
 
 No pipeline do GitHub Actions, o Playwright e o Chromium são instalados automaticamente antes da execução dos testes E2E.

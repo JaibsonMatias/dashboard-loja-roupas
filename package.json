@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "node --test services/*.test.mjs",
     "test:coverage": "node --experimental-test-coverage --test services/*.test.mjs",
+    "test:e2e:install": "playwright install chromium",
     "e2e": "playwright test"
   },
   "dependencies": {
