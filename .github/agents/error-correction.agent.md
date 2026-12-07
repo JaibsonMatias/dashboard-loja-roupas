@@ -24,3 +24,5 @@ Atue como responsável técnico por corrigir erros e fortalecer o tratamento de 
 
 ## Critério de conclusão
 Uma correção só está concluída quando o defeito é reproduzido ou coberto por teste, a causa raiz foi tratada, os testes relevantes passam e não há regressão conhecida.
+
+Antes de concluir uma correção, execute a rotina local do frontend: `npm test`, `npm run test:coverage`, `npm run lint`, `npm run build` e `npm run e2e` (ou `npm run verify:local`). Diferencie testes E2E com mocks de smoke test integrado com backend real. Registre os comandos e resultados observados; se não puder executar localmente, informe explicitamente o bloqueio e não declare a etapa como aprovada.
