@@ -29,7 +29,8 @@ Dashboard web para acompanhamento de vendas, produtos, estoque e movimentações
 
 ## Pré-requisitos
 
-- Node.js 20 ou superior;
+- Node.js 20.9.0 ou superior (recomendado: versão LTS suportada);
+- npm 10 ou superior;
 - npm 10 ou superior;
 - API do backend disponível localmente ou em uma URL acessível pelo navegador.
 
