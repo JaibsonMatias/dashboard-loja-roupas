@@ -71,7 +71,6 @@ test.describe("produtos", () => {
     });
     await page.route("http://localhost:8080/produtos**", async (route) => {
       if (await responderPreflight(route)) return;
-      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
@@ -259,7 +258,6 @@ test.describe("vendas", () => {
 
     await page.route("http://localhost:8080/produtos**", async (route) => {
       if (await responderPreflight(route)) return;
-      if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
@@ -329,7 +327,6 @@ test.describe("vendas", () => {
       });
     });
     await page.route("http://localhost:8080/produtos**", async (route) => {
-      if (await responderPreflight(route)) return;
       if (await responderPreflight(route)) return;
       await route.fulfill({
         status: 200,
