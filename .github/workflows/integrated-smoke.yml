@@ -108,8 +108,9 @@ jobs:
           python -c "import json; assert json.load(open('/tmp/health.json'))['status'] == 'UP'"
 
           unauthenticated_status=$(curl --silent --show-error --max-time 15 --output /tmp/metrics-unauthenticated.json --write-out '%{http_code}' http://127.0.0.1:8080/actuator/metrics)
-          if [[ "$unauthenticated_status" != "401" ]]; then
-            echo "Expected HTTP 401 without token, received HTTP $unauthenticated_status."
+          # The backend currently returns 403 for unauthenticated protected routes (covered by ApiIntegrationTest).
+          if [[ "$unauthenticated_status" != "403" ]]; then
+            echo "Expected HTTP 403 without token, received HTTP $unauthenticated_status."
             cat /tmp/metrics-unauthenticated.json || true
             exit 1
           fi
