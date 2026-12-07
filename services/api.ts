@@ -4,7 +4,7 @@ import {
     removerToken,
     realizarLogin,
 } from "./auth-utils.mjs";
-import { criarApiFetch } from "./api-core.mjs";
+import { criarApiFetch, lerMensagemErro } from "./api-core.mjs";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 const TOKEN_KEY = "loja_roupas_access_token";
@@ -245,11 +245,7 @@ export async function cadastrarVenda(
     });
 
     if (!resposta.ok) {
-        const mensagem = await resposta.text();
-
-        throw new Error(
-            mensagem || `Erro ao cadastrar venda: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao cadastrar venda: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -295,10 +291,7 @@ export async function cadastrarProduto(
     }
 
     if (!resposta.ok) {
-        const mensagem = await resposta.text();
-        throw new Error(
-            mensagem || `Erro ao cadastrar produto: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao cadastrar produto: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -379,11 +372,7 @@ export async function enviarImagemProduto(
     });
 
     if (!resposta.ok) {
-        const mensagem = await resposta.text();
-
-        throw new Error(
-            mensagem || `Erro ao enviar imagem: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao enviar imagem: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -394,11 +383,7 @@ export async function removerImagemProduto(id: number): Promise<Produto> {
     });
 
     if (!resposta.ok) {
-        const mensagem = await resposta.text();
-
-        throw new Error(
-            mensagem || `Erro ao remover imagem: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao remover imagem: ${resposta.status}`));
     }
 
     return resposta.json();
@@ -430,11 +415,7 @@ export async function excluirProduto(id: number): Promise<void> {
     });
 
     if (!resposta.ok) {
-        const mensagem = await resposta.text();
-
-        throw new Error(
-            mensagem || `Erro ao excluir produto: ${resposta.status}`
-        );
+        throw new Error(await lerMensagemErro(resposta, `Erro ao excluir produto: ${resposta.status}`));
     }
 }
 export async function inativarProduto(id: number): Promise<Produto> {
@@ -443,8 +424,7 @@ export async function inativarProduto(id: number): Promise<Produto> {
     });
 
     if (!resposta.ok) {
-        const mensagem = await resposta.text();
-        throw new Error(mensagem || "Não foi possível inativar o produto.");
+        throw new Error(await lerMensagemErro(resposta, "Não foi possível inativar o produto."));
     }
 
     return resposta.json();
@@ -456,8 +436,7 @@ export async function reativarProduto(id: number): Promise<Produto> {
     });
 
     if (!resposta.ok) {
-        const mensagem = await resposta.text();
-        throw new Error(mensagem || "Não foi possível reativar o produto.");
+        throw new Error(await lerMensagemErro(resposta, "Não foi possível reativar o produto."));
     }
 
     return resposta.json();
