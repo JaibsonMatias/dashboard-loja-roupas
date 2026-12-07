@@ -10,7 +10,8 @@
     "test": "node --test services/*.test.mjs",
     "test:coverage": "node --experimental-test-coverage --test services/*.test.mjs",
     "test:e2e:install": "playwright install chromium",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "verify:local": "npm test && npm run test:coverage && npm run lint && npm run build && npm run e2e"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.23.0",
