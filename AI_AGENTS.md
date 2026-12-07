@@ -56,3 +56,10 @@ Os arquivos e workflows existentes podem validar disponibilidade e documentar re
 ## Kubernetes
 
 Os manifests em `k8s/base/` são uma base de implantação. Antes de usar um cluster, ajuste a imagem para digest/tag imutável publicada, crie os Secrets necessários fora do Git e valide os manifests no ambiente de destino. A criação destes arquivos não executa deploy.
+
+## Testes locais obrigatórios
+
+1. Execute `npm ci`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run build` e `npm run e2e`.
+2. Use `npm run verify:local` para executar a sequência principal.
+3. Diferencie E2E com mocks de smoke test integrado com backend e banco locais.
+4. Registre comandos, resultados observados, commit e limitações. Não declare execução que não ocorreu.
