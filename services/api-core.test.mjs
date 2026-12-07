@@ -100,6 +100,27 @@ test("extrai mensagem do contrato estruturado de erro da API", async () => {
     assert.equal(await lerMensagemErro(resposta, "Falha"), "Código de barras já cadastrado.");
 });
 
+test("extrai a mensagem estruturada de limite de requisições HTTP 429", async () => {
+    const resposta = new Response(JSON.stringify({
+        timestamp: "2026-12-07T12:00:00Z",
+        status: 429,
+        error: "Too Many Requests",
+        message: "Muitas requisições. Tente novamente mais tarde.",
+        path: "/vendas",
+        validationErrors: {},
+    }), {
+        status: 429,
+        headers: { "Content-Type": "application/json", "Retry-After": "60" },
+    });
+
+    assert.equal(resposta.status, 429);
+    assert.equal(resposta.headers.get("Retry-After"), "60");
+    assert.equal(
+        await lerMensagemErro(resposta, "Falha"),
+        "Muitas requisições. Tente novamente mais tarde."
+    );
+});
+
 test("combina erros de validação quando não há mensagem principal", async () => {
     const resposta = new Response(JSON.stringify({
         validationErrors: { nome: "não pode ficar vazio", preco: "deve ser positivo" },
