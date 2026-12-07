@@ -516,12 +516,20 @@ test.describe("histórico e detalhes de vendas", () => {
       await route.fallback();
     });
 
-    await page.route("http://localhost:8080/vendas", async (route) => {
+    await page.route("http://localhost:8080/vendas/pagina**", async (route) => {
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
         contentType: "application/json",
-        body: JSON.stringify([venda]),
+        body: JSON.stringify({
+          content: [venda],
+          number: 0,
+          size: 10,
+          totalElements: 1,
+          totalPages: 1,
+          first: true,
+          last: true,
+        }),
       });
     });
     await page.route("http://localhost:8080/vendas/42", async (route) => {
@@ -562,6 +570,59 @@ test.describe("histórico e detalhes de vendas", () => {
     await expect(page.getByRole("button", { name: "Voltar ao histórico" })).toBeVisible();
   });
 
+  test("navega entre páginas do histórico de vendas", async ({ page }) => {
+    await autenticar(page);
+    await page.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
+      await route.fallback();
+    });
+
+    const segundaVenda = {
+      ...venda,
+      id: 43,
+      dataVenda: "2026-12-04T10:00:00",
+      status: "FINALIZADA",
+    };
+    const paginasConsultadas: string[] = [];
+
+    await page.route("http://localhost:8080/vendas/pagina**", async (route) => {
+      const url = new URL(route.request().url());
+      const pagina = url.searchParams.get("pagina") ?? "0";
+      paginasConsultadas.push(pagina);
+      const conteudo = pagina === "0" ? [venda] : [segundaVenda];
+
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        contentType: "application/json",
+        body: JSON.stringify({
+          content: conteudo,
+          number: Number(pagina),
+          size: 1,
+          totalElements: 2,
+          totalPages: 2,
+          first: pagina === "0",
+          last: pagina === "1",
+        }),
+      });
+    });
+
+    await page.goto("/vendas/historico");
+    await expect(page.getByText("#42")).toBeVisible();
+    await expect(page.getByText("Página 1 de 2")).toBeVisible();
+
+    await page.getByRole("button", { name: "Próxima" }).click();
+    await expect(page.getByText("#43")).toBeVisible();
+    await expect(page.getByText("Página 2 de 2")).toBeVisible();
+    await expect(page.getByText("#42")).toHaveCount(0);
+    expect(paginasConsultadas).toEqual(["0", "1"]);
+
+    await page.getByRole("button", { name: "Anterior" }).click();
+    await expect(page.getByText("#42")).toBeVisible();
+    await expect(page.getByText("Página 1 de 2")).toBeVisible();
+  });
+
   test("apresenta estado vazio quando ainda não existem vendas", async ({ page }) => {
     await autenticar(page);
     await page.route("**/*", async (route) => {
@@ -569,12 +630,20 @@ test.describe("histórico e detalhes de vendas", () => {
       if (url.origin === "http://localhost:8080" && await responderPreflight(route)) return;
       await route.fallback();
     });
-    await page.route("http://localhost:8080/vendas", async (route) => {
+    await page.route("http://localhost:8080/vendas/pagina**", async (route) => {
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
         contentType: "application/json",
-        body: JSON.stringify([]),
+        body: JSON.stringify({
+          content: [],
+          number: 0,
+          size: 10,
+          totalElements: 0,
+          totalPages: 0,
+          first: true,
+          last: true,
+        }),
       });
     });
 
