@@ -1,6 +1,6 @@
 # Agentes de engenharia
 
-Este repositório utiliza nove perfis especializados do GitHub Copilot, definidos em `.github/agents/`. São instruções para sessões de agente; não são processos autônomos em segundo plano nem executam ações sem uma sessão, ferramentas e permissões disponíveis.
+Este repositório utiliza onze perfis especializados do GitHub Copilot, definidos em `.github/agents/`. São instruções para sessões de agente; não são processos autônomos em segundo plano nem executam ações sem uma sessão, ferramentas e permissões disponíveis.
 
 | Perfil | Responsabilidade |
 | --- | --- |
@@ -12,7 +12,9 @@ Este repositório utiliza nove perfis especializados do GitHub Copilot, definido
 | Infraestrutura como Código | Terraform, Ansible e CloudFormation |
 | Containers e Plataformas | Docker, Kubernetes e OpenShift |
 | CI/CD e Entrega | GitHub Actions, Jenkins, builds e gates de entrega |
-| Observabilidade e SRE | Prometheus, Grafana, Datadog, métricas, logs e alertas |
+| Observabilidade e SRE | Prometheus, Grafana, Datadog, logs, traces, alertas e confiabilidade |
+| Engenharia de Métricas | Instrumentação e validação de métricas técnicas e de negócio |
+| Engenharia de Erros | Diagnóstico, contratos de erro, resiliência e recuperação segura |
 
 ## Fluxo de trabalho
 
@@ -24,7 +26,7 @@ Este repositório utiliza nove perfis especializados do GitHub Copilot, definido
 6. CI/CD e Entrega verifica pipelines, artefatos e gates.
 7. Observabilidade define sinais, alertas e runbooks compatíveis com os serviços existentes.
 8. DevOps coordena dependências, rollback e prontidão operacional.
-9. GitHub e Versionamento organiza branch, commits e Pull Request para revisão humana.
+9. Engenharia de Métricas valida indicadores, unidades, cardinalidade e impacto da telemetria.\n10. Engenharia de Erros classifica falhas, preserva contratos e propõe recuperação segura.\n11. GitHub e Versionamento organiza branch, commits e Pull Request para revisão humana.
 
 ## Regras de segurança e colaboração
 
