@@ -49,6 +49,30 @@ test("calcula total com vários produtos e quantidades", () => {
     assert.equal(total, 137.3);
 });
 
+test("soma valores em centavos sem acumular imprecisão de ponto flutuante", () => {
+    const total = calcularTotalCarrinho(
+        [{ produtoId: 1, quantidade: 1 }, { produtoId: 2, quantidade: 1 }],
+        [{ id: 1, preco: 0.1 }, { id: 2, preco: 0.2 }]
+    );
+    assert.equal(total, 0.3);
+});
+
+test("multiplica quantidades usando centavos inteiros", () => {
+    const total = calcularTotalCarrinho(
+        [{ produtoId: 1, quantidade: 3 }],
+        [{ id: 1, preco: 0.1 }]
+    );
+    assert.equal(total, 0.3);
+});
+
+test("normaliza o arredondamento para duas casas decimais", () => {
+    const total = calcularTotalCarrinho(
+        [{ produtoId: 1, quantidade: 1 }],
+        [{ id: 1, preco: 1.005 }]
+    );
+    assert.equal(total, 1.01);
+});
+
 test("falha explicitamente quando o carrinho contém produto fora do catálogo", () => {
     assert.throws(
         () => calcularTotalCarrinho([{ produtoId: 99, quantidade: 1 }], []),
@@ -80,7 +104,7 @@ test("rejeita preços negativos, não numéricos ou não finitos", () => {
     }
 });
 
-test("impede que o total ultrapasse o limite numérico", () => {
+test("impede que o total ultrapasse o limite de inteiros seguros", () => {
     assert.throws(
         () => calcularTotalCarrinho(
             [{ produtoId: 7, quantidade: 2 }],
