@@ -42,7 +42,7 @@ jobs:
 
       - name: Checkout backend source at a pinned revision
         env:
-          BACKEND_REF: a0ff481800320bfe6142f4c461fefa43ca51ce57
+          BACKEND_REF: 4cdd176170985fd30f25fe0401ca55197216c2c9
         run: |
           git init backend
           git -C backend remote add origin https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend.git
