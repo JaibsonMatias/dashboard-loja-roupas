@@ -27,11 +27,25 @@ export function adicionarItemAoCarrinho(itens, produtoId, quantidade, estoqueDis
 
 export function calcularTotalCarrinho(itens, produtos) {
     const precos = new Map(produtos.map((produto) => [produto.id, produto.preco]));
+
     return itens.reduce((total, item) => {
+        if (!Number.isInteger(item.quantidade) || item.quantidade <= 0) {
+            throw new Error("O carrinho contém uma quantidade inválida.");
+        }
+
         const preco = precos.get(item.produtoId);
         if (preco === undefined) {
             throw new Error(`Produto ${item.produtoId} não está disponível no catálogo.`);
         }
-        return total + preco * item.quantidade;
+        if (typeof preco !== "number" || !Number.isFinite(preco) || preco < 0) {
+            throw new Error(`O preço do produto ${item.produtoId} é inválido.`);
+        }
+
+        const novoTotal = total + preco * item.quantidade;
+        if (!Number.isFinite(novoTotal)) {
+            throw new Error("O total do carrinho excede o limite permitido.");
+        }
+
+        return novoTotal;
     }, 0);
 }

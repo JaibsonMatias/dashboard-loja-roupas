@@ -55,3 +55,37 @@ test("falha explicitamente quando o carrinho contém produto fora do catálogo",
         { message: "Produto 99 não está disponível no catálogo." }
     );
 });
+
+test("rejeita quantidades inválidas antes de calcular o total", () => {
+    for (const quantidade of [0, -1, 1.5, NaN, Infinity]) {
+        assert.throws(
+            () => calcularTotalCarrinho(
+                [{ produtoId: 7, quantidade }],
+                [{ id: 7, preco: 10 }]
+            ),
+            { message: "O carrinho contém uma quantidade inválida." }
+        );
+    }
+});
+
+test("rejeita preços negativos, não numéricos ou não finitos", () => {
+    for (const preco of [-0.01, NaN, Infinity, "10"]) {
+        assert.throws(
+            () => calcularTotalCarrinho(
+                [{ produtoId: 7, quantidade: 1 }],
+                [{ id: 7, preco }]
+            ),
+            { message: "O preço do produto 7 é inválido." }
+        );
+    }
+});
+
+test("impede que o total ultrapasse o limite numérico", () => {
+    assert.throws(
+        () => calcularTotalCarrinho(
+            [{ produtoId: 7, quantidade: 2 }],
+            [{ id: 7, preco: Number.MAX_VALUE }]
+        ),
+        { message: "O total do carrinho excede o limite permitido." }
+    );
+});
