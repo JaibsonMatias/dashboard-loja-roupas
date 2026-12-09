@@ -40,3 +40,16 @@ kubectl port-forward -n loja-roupas-local svc/loja-roupas-dashboard 3000:3000
 ```
 
 Acesse `http://localhost:3000`. Este ambiente é exclusivamente local, não cria Ingress ou LoadBalancer e não provisiona recursos cloud. Para produção, construa uma imagem imutável com a URL pública correta da API e configure TLS, domínio, políticas de rede e observabilidade no cluster de destino.
+
+## Escalabilidade opcional
+
+Para um cluster que já tenha Metrics Server configurado, existe um overlay separado em `k8s/overlays/autoscaling`. Ele habilita HPA com mínimo de 2 e máximo de 5 réplicas, usando CPU e memória como sinais, além de um PodDisruptionBudget que mantém pelo menos um Pod disponível durante interrupções voluntárias.
+
+Renderize e revise antes de aplicar:
+
+```sh
+kubectl kustomize k8s/overlays/autoscaling
+kubectl diff -k k8s/overlays/autoscaling
+```
+
+O HPA depende de métricas válidas do Metrics Server e de capacidade disponível no cluster. O overlay não é usado pelo ambiente k3d local, que mantém uma réplica para reduzir consumo de recursos. O backend continua com uma réplica enquanto uploads dependerem de volume `ReadWriteOnce`; escalar a API exige armazenamento compartilhado e validação de concorrência.
