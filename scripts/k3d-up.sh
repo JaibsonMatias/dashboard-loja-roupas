@@ -13,9 +13,6 @@ for command in k3d docker kubectl; do
 done
 
 if ! k3d cluster list | awk 'NR > 1 {print $1}' | grep -Fxq "$CLUSTER_NAME"; then
-  k3d cluster create "$CLUSTER_NAME" --agents 1 --wait
-fi
-if ! k3d cluster list | awk 'NR > 1 {print $1}' | grep -Fxq "$CLUSTER_NAME"; then
   echo "The k3d cluster '$CLUSTER_NAME' does not exist."
   echo "Run scripts/k3d-up.sh in Projeto_Loja_De_Roupas_backend first."
   exit 1
