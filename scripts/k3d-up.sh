@@ -15,6 +15,11 @@ done
 if ! k3d cluster list | awk 'NR > 1 {print $1}' | grep -Fxq "$CLUSTER_NAME"; then
   k3d cluster create "$CLUSTER_NAME" --agents 1 --wait
 fi
+if ! k3d cluster list | awk 'NR > 1 {print $1}' | grep -Fxq "$CLUSTER_NAME"; then
+  echo "The k3d cluster '$CLUSTER_NAME' does not exist."
+  echo "Run scripts/k3d-up.sh in Projeto_Loja_De_Roupas_backend first."
+  exit 1
+fi
 kubectl config use-context "k3d-$CLUSTER_NAME"
 
 if ! kubectl get service loja-roupas-api -n "$NAMESPACE" >/dev/null 2>&1; then
@@ -22,6 +27,8 @@ if ! kubectl get service loja-roupas-api -n "$NAMESPACE" >/dev/null 2>&1; then
   echo "Run scripts/k3d-up.sh in Projeto_Loja_De_Roupas_backend first."
   exit 1
 fi
+
+kubectl rollout status deployment/loja-roupas-api -n "$NAMESPACE" --timeout=240s
 
 docker build \
   --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 \
