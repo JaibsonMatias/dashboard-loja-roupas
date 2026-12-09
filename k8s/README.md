@@ -23,3 +23,20 @@ kubectl rollout status deployment/loja-roupas-dashboard
 Configure Ingress/TLS, domínio, política de rede, requests/limits e observabilidade conforme o cluster. O Service é interno (ClusterIP); exponha o dashboard por um Ingress ou gateway gerenciado. O readiness/liveness usa a rota `/login`.
 
 A compatibilidade com OpenShift ainda precisa ser validada no cluster de destino, especialmente UID arbitrário, SCC e permissões de escrita exigidas pela imagem. A renderização Kustomize no CI não substitui essa validação.
+
+## Ambiente local k3d
+
+Este overlay instala o dashboard no namespace `loja-roupas-local`, reutilizando o cluster criado pelo repositório do backend. Execute primeiro `sh scripts/k3d-up.sh` no repositório `Projeto_Loja_De_Roupas_backend`; isso prepara PostgreSQL e API. Em seguida, na raiz deste repositório, execute:
+
+```sh
+sh scripts/k3d-up.sh
+```
+
+O script constrói a imagem com `NEXT_PUBLIC_API_URL=http://localhost:8080`, importa a imagem no k3d e aplica o overlay. A URL é incorporada ao bundle durante o build, por isso o script fixa a URL de port-forward local. Mantenha dois terminais encaminhando os serviços:
+
+```sh
+kubectl port-forward -n loja-roupas-local svc/loja-roupas-api 8080:8080
+kubectl port-forward -n loja-roupas-local svc/loja-roupas-dashboard 3000:3000
+```
+
+Acesse `http://localhost:3000`. Este ambiente é exclusivamente local, não cria Ingress ou LoadBalancer e não provisiona recursos cloud. Para produção, construa uma imagem imutável com a URL pública correta da API e configure TLS, domínio, políticas de rede e observabilidade no cluster de destino.
