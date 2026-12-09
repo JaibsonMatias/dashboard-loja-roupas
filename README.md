@@ -31,7 +31,6 @@ Dashboard web para acompanhamento de vendas, produtos, estoque e movimentações
 
 - Node.js 20.9.0 ou superior (recomendado: versão LTS suportada);
 - npm 10 ou superior;
-- npm 10 ou superior;
 - API do backend disponível localmente ou em uma URL acessível pelo navegador.
 
 ## Executando localmente
@@ -111,6 +110,32 @@ services/     cliente tipado para a API REST
 public/       arquivos públicos
 e2e/          testes de ponta a ponta com Playwright
 ```
+
+
+## Kubernetes local com k3d
+
+O dashboard e a API podem ser executados no mesmo cluster k3d local, sem serviços cloud pagos. O banco PostgreSQL e a API são instalados primeiro pelo repositório backend; o dashboard utiliza o mesmo cluster e namespace `loja-roupas-local`.
+
+Requisitos: Docker, k3d, kubectl, Node.js/npm e os requisitos descritos no README do backend.
+
+1. No repositório [Projeto_Loja_De_Roupas_backend](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend), execute `sh scripts/k3d-up.sh`. O script cria/reutiliza o cluster local, solicita credenciais locais, instala PostgreSQL e API e aguarda os deployments.
+2. Neste repositório, execute `sh scripts/k3d-up.sh`. O script verifica se a API está instalada, constrói a imagem do dashboard com `NEXT_PUBLIC_API_URL=http://localhost:8080`, importa a imagem no mesmo cluster e aplica o overlay k3d.
+3. Em terminais separados, encaminhe as portas:
+
+```bash
+kubectl port-forward -n loja-roupas-local svc/loja-roupas-api 8080:8080
+kubectl port-forward -n loja-roupas-local svc/loja-roupas-dashboard 3000:3000
+```
+
+4. Abra <http://localhost:3000> e autentique com as credenciais administrativas locais configuradas ao iniciar o backend.
+
+O endereço da API é público para o JavaScript do navegador e, por isso, o build local aponta para `localhost:8080`; mantenha o port-forward da API ativo durante o uso. Não coloque segredos em `NEXT_PUBLIC_*`.
+
+### Escalabilidade opcional
+
+O overlay `k8s/overlays/autoscaling` habilita HPA de 2 a 5 réplicas e PodDisruptionBudget, mas exige Metrics Server e capacidade de cluster. Ele não é usado no k3d local, que mantém uma réplica para reduzir consumo. Para o backend, mantenha uma réplica enquanto os uploads dependerem de PVC `ReadWriteOnce`; escalar exige armazenamento compartilhado e revisão de concorrência.
+
+O ambiente local não cria Ingress público, LoadBalancer ou recursos pagos. Antes de qualquer deploy de produção, configure imagem imutável, TLS, domínio, secrets do ambiente, backups, monitoramento e revisão de segurança.
 
 ## Backend relacionado
 
