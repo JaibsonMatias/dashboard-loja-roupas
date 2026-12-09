@@ -50,6 +50,9 @@ jobs:
             exit 1
           fi
 
+      - name: Measure page performance with Lighthouse
+        run: npx --yes @lhci/cli@0.15.1 autorun
+
       - name: Check generated JavaScript budgets
         shell: bash
         run: |
@@ -81,6 +84,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: frontend-performance-${{ github.run_id }}-${{ github.run_attempt }}
-          path: performance-report/
+          path: |\n            performance-report/\n            .lighthouseci/
           if-no-files-found: ignore
           retention-days: 30
