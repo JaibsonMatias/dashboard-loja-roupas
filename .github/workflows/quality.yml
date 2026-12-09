@@ -72,6 +72,7 @@ jobs:
         run: |
           kubectl kustomize k8s/base > /dev/null
           kubectl kustomize k8s/overlays/k3d-dev > /dev/null
+          kubectl kustomize k8s/overlays/autoscaling > /dev/null
           sh -n scripts/k3d-up.sh
 
       - name: Build frontend Docker image
