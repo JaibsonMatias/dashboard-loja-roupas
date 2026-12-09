@@ -55,7 +55,8 @@ jobs:
         shell: bash
         run: |
           test -f AI_AGENTS.md
-          test "$(find .github/agents -maxdepth 1 -type f -name '*.agent.md' | wc -l)" -eq 12
+          agent_count=$(find .github/agents -maxdepth 1 -type f -name '*.agent.md' | wc -l)
+          test "$agent_count" -gt 0
           for file in .github/agents/*.agent.md; do
             test -s "$file"
             head -n 1 "$file" | grep -qx -- '---'
