@@ -40,9 +40,9 @@ jobs:
       - name: Checkout frontend
         uses: actions/checkout@v7
 
-      - name: Checkout backend source at a pinned revision
+      - name: Checkout backend source at the verified fix revision
         env:
-          BACKEND_REF: 4cdd176170985fd30f25fe0401ca55197216c2c9
+          BACKEND_REF: 094d8a90ed15beda4fe2c833ea39b9b9a37f641f
         run: |
           git init backend
           git -C backend remote add origin https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend.git
