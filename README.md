@@ -118,16 +118,18 @@ O dashboard e a API podem ser executados no mesmo cluster k3d local, sem serviç
 
 Requisitos: Docker, k3d, kubectl, Node.js/npm e os requisitos descritos no README do backend.
 
-1. No repositório [Projeto_Loja_De_Roupas_backend](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend), execute `sh scripts/k3d-up.sh`. O script cria/reutiliza o cluster local, solicita credenciais locais, instala PostgreSQL e API e aguarda os deployments.
-2. Neste repositório, execute `sh scripts/k3d-up.sh`. O script verifica se a API está instalada, constrói a imagem do dashboard com `NEXT_PUBLIC_API_URL=http://localhost:8080`, importa a imagem no mesmo cluster e aplica o overlay k3d.
-3. Em terminais separados, encaminhe as portas:
+1. No repositório [Projeto_Loja_De_Roupas_backend](https://github.com/JaibsonMatias/Projeto_Loja_De_Roupas_backend), execute `sh scripts/k3d-up.sh`. O script cria/reutiliza o cluster local `loja-roupas-local`, solicita credenciais locais, instala PostgreSQL e API e aguarda os deployments.
+2. Opcionalmente, no repositório [DeskFlow](https://github.com/JaibsonMatias/DeskFlow), execute `sh scripts/k3d-up.sh`. Ele reutiliza o mesmo cluster, instala o DeskFlow no namespace separado `deskflow-local` e usa a porta local 3001.
+3. Neste repositório, execute `sh scripts/k3d-up.sh`. O script verifica se a API está instalada, constrói a imagem do dashboard com `NEXT_PUBLIC_API_URL=http://localhost:8080`, importa a imagem no mesmo cluster e aplica o overlay k3d.
+4. Em terminais separados, encaminhe as portas dos serviços que deseja acessar:
 
 ```bash
 kubectl port-forward -n loja-roupas-local svc/loja-roupas-api 8080:8080
 kubectl port-forward -n loja-roupas-local svc/loja-roupas-dashboard 3000:3000
+kubectl port-forward -n deskflow-local svc/deskflow 3001:3000
 ```
 
-4. Abra <http://localhost:3000> e autentique com as credenciais administrativas locais configuradas ao iniciar o backend.
+5. Abra <http://localhost:3000> para o dashboard e <http://localhost:3001> para o DeskFlow. Autentique com as credenciais locais configuradas ao iniciar cada aplicação.
 
 O endereço da API é público para o JavaScript do navegador e, por isso, o build local aponta para `localhost:8080`; mantenha o port-forward da API ativo durante o uso. Não coloque segredos em `NEXT_PUBLIC_*`.
 
