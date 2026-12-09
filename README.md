@@ -157,6 +157,9 @@ As dependências são verificadas pelo GitHub Actions e pelo Dependabot. A audit
 O endpoint `GET /api/health` retorna somente o estado básico do dashboard (`status` e `service`), sem expor variáveis de ambiente, versões, credenciais ou dados de usuários. Os probes de liveness e readiness do Kubernetes utilizam esse endpoint independente da tela de login.
 
 
+O endpoint `GET /api/health` retorna somente o estado básico do dashboard (`status` e `service`), sem expor variáveis de ambiente, versões, credenciais ou dados de usuários. Os probes de liveness e readiness do Kubernetes utilizam esse endpoint independente da tela de login.
+
+
 O workflow `Deploy production` valida lint e build quando executado manualmente ou quando uma tag `vX.Y.Z` é criada. Depois da validação, ele chama o secret `PRODUCTION_DEPLOY_HOOK_URL` configurado no ambiente protegido `production`. O hook pode ser fornecido por Vercel, Render, Railway ou outro provedor compatível.
 
 Configure também a variável `NEXT_PUBLIC_API_URL` no ambiente `production` do GitHub. O workflow `Production monitoring` verifica periodicamente a variável `PRODUCTION_URL`; em caso de indisponibilidade, abre uma issue de alerta sem repetir uma issue já aberta.
