@@ -69,7 +69,10 @@ jobs:
           version: v1.32.3
 
       - name: Validate Kubernetes manifests
-        run: kubectl kustomize k8s/base > /dev/null
+        run: |
+          kubectl kustomize k8s/base > /dev/null
+          kubectl kustomize k8s/overlays/k3d-dev > /dev/null
+          sh -n scripts/k3d-up.sh
 
       - name: Build frontend Docker image
         run: docker build --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 -t loja-roupas-dashboard:ci .
