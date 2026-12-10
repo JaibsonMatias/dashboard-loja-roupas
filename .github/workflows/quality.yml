@@ -50,7 +50,6 @@ jobs:
       - name: End-to-end tests
         run: npm run e2e
 
-
       - name: Validate AI agent profiles
         shell: bash
         run: |
@@ -77,3 +76,25 @@ jobs:
 
       - name: Build frontend Docker image
         run: docker build --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 -t loja-roupas-dashboard:ci .
+
+      - name: Smoke test read-only container filesystem
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --rm --name dashboard-readonly-smoke \
+            --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --tmpfs /app/.next/cache:rw,noexec,nosuid,size=256m \
+            -p 127.0.0.1:3000:3000 \
+            loja-roupas-dashboard:ci
+          cleanup() { docker stop dashboard-readonly-smoke >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health; then
+              echo "Read-only container health check passed."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs dashboard-readonly-smoke
+          exit 1
