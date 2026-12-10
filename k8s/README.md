@@ -20,7 +20,7 @@ kubectl apply -k k8s/base
 kubectl rollout status deployment/loja-roupas-dashboard
 ```
 
-Configure Ingress/TLS, domínio, política de rede, requests/limits e observabilidade conforme o cluster. O Service é interno (ClusterIP); exponha o dashboard por um Ingress ou gateway gerenciado. O readiness/liveness usa a rota `/login`.
+Configure Ingress/TLS, domínio, política de rede, requests/limits e observabilidade conforme o cluster. O Service é interno (ClusterIP); exponha o dashboard por um Ingress ou gateway gerenciado. O readiness/liveness usa a rota `/api/health`, que verifica a disponibilidade do processo Next.js sem depender de autenticação ou de serviços externos.
 
 A compatibilidade com OpenShift ainda precisa ser validada no cluster de destino, especialmente UID arbitrário, SCC e permissões de escrita exigidas pela imagem. A renderização Kustomize no CI não substitui essa validação.
 
