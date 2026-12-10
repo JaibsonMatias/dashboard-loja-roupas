@@ -24,18 +24,6 @@ O dashboard é a camada de apresentação: o navegador acessa a aplicação Next
 
 ```mermaid
 flowchart LR
-    U[ navegador ] --> FE[ Next.js / React ]
-    FE -->|HTTPS / REST + JWT| API[ API Spring Boot ]
-    API -->|JPA| DB[(PostgreSQL)]
-    CI[GitHub Actions / Playwright] -. valida .-> FE
-```
-
-## Arquitetura
-
-O dashboard é a camada de apresentação: o navegador acessa a aplicação Next.js, que consome a API REST do backend. A persistência e as regras de negócio ficam no serviço Java/Spring Boot e no PostgreSQL.
-
-```mermaid
-flowchart LR
     U[Navegador] --> FE[Next.js / React]
     FE -->|REST + JWT| API[API Spring Boot]
     API -->|JPA| DB[(PostgreSQL)]
