@@ -81,20 +81,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run --detach --rm --name dashboard-readonly-smoke \
+          docker run --detach --name dashboard-readonly-smoke \
             --read-only \
             --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --tmpfs /app/.next/cache:rw,noexec,nosuid,size=256m \
             -p 127.0.0.1:3000:3000 \
             loja-roupas-dashboard:ci
-          cleanup() { docker stop dashboard-readonly-smoke >/dev/null 2>&1 || true; }
+          cleanup() { docker rm -f dashboard-readonly-smoke >/dev/null 2>&1 || true; }
           trap cleanup EXIT
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:3000/api/health; then
               echo "Read-only container health check passed."
               exit 0
             fi
+            if [ "$(docker inspect -f '{{.State.Running}}' dashboard-readonly-smoke 2>/dev/null || echo false)" != "true" ]; then
+              echo "Container exited before becoming healthy; startup logs follow:"
+              docker logs dashboard-readonly-smoke || true
+              exit 1
+            fi
             sleep 2
           done
-          docker logs dashboard-readonly-smoke
+          echo "Container did not become healthy within 60 seconds; startup logs follow:"
+          docker logs dashboard-readonly-smoke || true
           exit 1
