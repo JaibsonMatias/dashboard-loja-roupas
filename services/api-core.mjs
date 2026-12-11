@@ -1,15 +1,71 @@
 import { criarHeadersAutenticados } from "./auth-utils.mjs";
 
-export function criarApiFetch({ fetchImpl, getToken, onUnauthorized }) {
+function instrumentarLeituraCorpo(resposta, finalizar) {
+    if (!resposta.body) {
+        finalizar();
+        return resposta;
+    }
+
+    for (const metodo of ["arrayBuffer", "blob", "formData", "json", "text"]) {
+        const leituraOriginal = resposta[metodo].bind(resposta);
+        resposta[metodo] = async (...args) => {
+            try {
+                return await leituraOriginal(...args);
+            } finally {
+                finalizar();
+            }
+        };
+    }
+
+    const cloneOriginal = resposta.clone.bind(resposta);
+    resposta.clone = () => instrumentarLeituraCorpo(cloneOriginal(), finalizar);
+
+    return resposta;
+}
+
+export function criarApiFetch({ fetchImpl, getToken, onUnauthorized, timeoutMs = 30000 }) {
     return async function apiFetch(input, init = {}) {
         const headers = criarHeadersAutenticados(init.headers, getToken());
-        const resposta = await fetchImpl(input, { ...init, headers });
+        const controller = new AbortController();
+        const signalOriginal = init.signal;
+        const abortOriginal = () => controller.abort(signalOriginal.reason);
+        let finalizado = false;
+        const finalizar = () => {
+            if (finalizado) return;
+            finalizado = true;
+            clearTimeout(timeoutId);
+            signalOriginal?.removeEventListener("abort", abortOriginal);
+        };
 
-        if (resposta.status === 401 && onUnauthorized) {
-            onUnauthorized(resposta);
+        if (signalOriginal?.aborted) {
+            abortOriginal();
+        } else {
+            signalOriginal?.addEventListener("abort", abortOriginal, { once: true });
         }
 
-        return resposta;
+        const timeoutId = setTimeout(() => {
+            controller.abort(new DOMException(
+                `A requisição excedeu o limite de ${timeoutMs} ms.`,
+                "TimeoutError"
+            ));
+        }, timeoutMs);
+
+        try {
+            const resposta = await fetchImpl(input, {
+                ...init,
+                headers,
+                signal: controller.signal,
+            });
+
+            if (resposta.status === 401 && onUnauthorized) {
+                onUnauthorized(resposta);
+            }
+
+            return instrumentarLeituraCorpo(resposta, finalizar);
+        } catch (erro) {
+            finalizar();
+            throw erro;
+        }
     };
 }
 
