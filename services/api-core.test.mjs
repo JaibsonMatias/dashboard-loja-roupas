@@ -205,3 +205,73 @@ test("preserva o cancelamento solicitado pelo chamador", async () => {
         (erro) => erro?.name === "AbortError"
     );
 });
+
+
+test("mantém o timeout ativo enquanto o corpo da resposta é lido", async () => {
+    let signal;
+    const apiFetch = criarApiFetch({
+        fetchImpl: async (_input, init) => {
+            signal = init.signal;
+            const body = new ReadableStream({
+                start(controller) {
+                    signal.addEventListener("abort", () => controller.error(signal.reason), { once: true });
+                },
+            });
+            return new Response(body, {
+                headers: { "Content-Type": "application/json" },
+            });
+        },
+        getToken: () => null,
+        timeoutMs: 5,
+    });
+
+    const resposta = await apiFetch("/relatorios");
+    await assert.rejects(
+        resposta.json(),
+        (erro) => erro?.name === "TimeoutError"
+    );
+    assert.equal(signal.aborted, true);
+});
+
+test("limpa o timeout depois que o corpo é consumido com sucesso", async () => {
+    let signal;
+    const apiFetch = criarApiFetch({
+        fetchImpl: async (_input, init) => {
+            signal = init.signal;
+            return new Response(JSON.stringify({ ok: true }), {
+                headers: { "Content-Type": "application/json" },
+            });
+        },
+        getToken: () => null,
+        timeoutMs: 20,
+    });
+
+    const resposta = await apiFetch("/status");
+    assert.deepEqual(await resposta.json(), { ok: true });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.equal(signal.aborted, false);
+});
+
+test("preserva cancelamento do chamador durante a leitura do corpo", async () => {
+    const controller = new AbortController();
+    let signal;
+    const apiFetch = criarApiFetch({
+        fetchImpl: async (_input, init) => {
+            signal = init.signal;
+            const body = new ReadableStream({
+                start(streamController) {
+                    signal.addEventListener("abort", () => streamController.error(signal.reason), { once: true });
+                },
+            });
+            return new Response(body);
+        },
+        getToken: () => null,
+        timeoutMs: 1000,
+    });
+
+    const resposta = await apiFetch("/produtos", { signal: controller.signal });
+    const leitura = resposta.text();
+    controller.abort(new DOMException("Cancelado pelo usuário", "AbortError"));
+
+    await assert.rejects(leitura, (erro) => erro?.name === "AbortError");
+});
