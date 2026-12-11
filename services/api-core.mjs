@@ -1,15 +1,41 @@
 import { criarHeadersAutenticados } from "./auth-utils.mjs";
 
-export function criarApiFetch({ fetchImpl, getToken, onUnauthorized }) {
+export function criarApiFetch({ fetchImpl, getToken, onUnauthorized, timeoutMs = 30000 }) {
     return async function apiFetch(input, init = {}) {
         const headers = criarHeadersAutenticados(init.headers, getToken());
-        const resposta = await fetchImpl(input, { ...init, headers });
+        const controller = new AbortController();
+        const signalOriginal = init.signal;
+        const abortOriginal = () => controller.abort(signalOriginal.reason);
 
-        if (resposta.status === 401 && onUnauthorized) {
-            onUnauthorized(resposta);
+        if (signalOriginal?.aborted) {
+            abortOriginal();
+        } else {
+            signalOriginal?.addEventListener("abort", abortOriginal, { once: true });
         }
 
-        return resposta;
+        const timeoutId = setTimeout(() => {
+            controller.abort(new DOMException(
+                `A requisição excedeu o limite de ${timeoutMs} ms.`,
+                "TimeoutError"
+            ));
+        }, timeoutMs);
+
+        try {
+            const resposta = await fetchImpl(input, {
+                ...init,
+                headers,
+                signal: controller.signal,
+            });
+
+            if (resposta.status === 401 && onUnauthorized) {
+                onUnauthorized(resposta);
+            }
+
+            return resposta;
+        } finally {
+            clearTimeout(timeoutId);
+            signalOriginal?.removeEventListener("abort", abortOriginal);
+        }
     };
 }
 
