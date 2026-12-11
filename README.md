@@ -18,6 +18,18 @@ Dashboard web para acompanhamento de vendas, produtos, estoque e movimentações
 - páginas de detalhes e histórico de vendas;
 - exportações disponibilizadas pela API.
 
+## Arquitetura
+
+O dashboard é a camada de apresentação: o navegador acessa a aplicação Next.js, que consome a API REST do backend. A persistência e as regras de negócio ficam no serviço Java/Spring Boot e no PostgreSQL.
+
+```mermaid
+flowchart LR
+    U[Navegador] --> FE[Next.js / React]
+    FE -->|REST + JWT| API[API Spring Boot]
+    API -->|JPA| DB[(PostgreSQL)]
+    CI[GitHub Actions / Playwright] -. valida .-> FE
+```
+
 ## Tecnologias
 
 - Next.js 16 com App Router;
