@@ -5,6 +5,7 @@ Dashboard web para acompanhamento de vendas, produtos, estoque e movimentações
 > Projeto em evolução. Testes automatizados, lint e build de produção são validados pelo GitHub Actions.
 
 [![Qualidade](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/quality.yml/badge.svg)](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/quality.yml)
+[![CodeQL](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/codeql.yml/badge.svg)](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/codeql.yml) [![Performance](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/performance-monitor.yml/badge.svg)](https://github.com/JaibsonMatias/dashboard-loja-roupas/actions/workflows/performance-monitor.yml)
 
 ## Funcionalidades
 
