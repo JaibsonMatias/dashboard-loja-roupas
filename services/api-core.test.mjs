@@ -170,3 +170,38 @@ test("não encerra a sessão quando a API responde HTTP 403", async () => {
     assert.equal(resposta.status, 403);
     assert.equal(callbackExecutado, false);
 });
+
+
+test("aborta requisições que ultrapassam o tempo máximo configurado", async () => {
+    const apiFetch = criarApiFetch({
+        fetchImpl: (_input, init) => new Promise((_, reject) => {
+            init.signal.addEventListener("abort", () => reject(init.signal.reason), { once: true });
+        }),
+        getToken: () => null,
+        timeoutMs: 5,
+    });
+
+    await assert.rejects(
+        apiFetch("/relatorios"),
+        (erro) => erro?.name === "TimeoutError"
+    );
+});
+
+test("preserva o cancelamento solicitado pelo chamador", async () => {
+    const controller = new AbortController();
+    const apiFetch = criarApiFetch({
+        fetchImpl: (_input, init) => new Promise((_, reject) => {
+            init.signal.addEventListener("abort", () => reject(init.signal.reason), { once: true });
+        }),
+        getToken: () => null,
+        timeoutMs: 1000,
+    });
+
+    const requisicao = apiFetch("/produtos", { signal: controller.signal });
+    controller.abort(new DOMException("Cancelado pelo usuário", "AbortError"));
+
+    await assert.rejects(
+        requisicao,
+        (erro) => erro?.name === "AbortError"
+    );
+});
